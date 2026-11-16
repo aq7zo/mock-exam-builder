@@ -2829,7 +2829,7 @@ A1IOCxELV1wSQjsTCBEIFmVHBDs=</script>
       if (k === 's') { e.preventDefault(); practiceAnswer('skip'); return; }
       var pit = ITEM[en.id];
       if (k === 'Enter' && isMulti(pit)) { e.preventDefault(); practiceCheck(); return; }
-      var c2 = choice(pit); if (c2 >= 0) { e.preventDefault(); if (isMulti(pit)) practicePick(c2); else practiceAnswer(c2); }
+      var c2 = choice(pit, P.seed); if (c2 >= 0) { e.preventDefault(); if (isMulti(pit)) practicePick(c2); else practiceAnswer(c2); }
     }
   });
 
