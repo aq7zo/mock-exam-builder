@@ -6,26 +6,34 @@
 
    Direction: calm, focused, academic. A quiet paper-white page, one ink-blue
    accent for actions, and reserved semantic colors for exam states
-   (correct / incorrect / flagged) and mastery bands. Fonts are system stacks
+   (correct / incorrect / flagged) and mastery bands. The font is embedded,
    so the file works offline with no external requests.
 
-   Mastery band colors were checked with the dataviz palette validator
-   (light on #ffffff, dark on #1a1b1e): lightness band, chroma, CVD and
-   normal-vision separation pass. Bands always ship with an icon + label.
+   Color is written in OKLCH (lightness %, chroma, hue), so steps are even to
+   the eye and roles line up by lightness:
+     - neutrals: one warm hue (95) for surfaces and inks in both themes
+     - accent: an ink blue (hue 262, chroma .16), not a stock saturated blue
+     - each state/band: -soft (L 95.5% light / 26% dark), -border (L ~83% / ~43%),
+       text (L ~47-52% light / ~76-85% dark)
+   Every text pair is >= 4.5:1 (WCAG AA), icon/fill pairs >= 3:1, and every
+   value sits inside sRGB, so no browser has to clip it.
+
+   Mastery band fills keep the values checked with the dataviz palette validator
+   (light on white, dark on the dark surface): lightness band, chroma, CVD and
+   normal-vision separation pass. Bands always ship with a text label.
    ========================================================================== */
 
-/* Fonts: design-system/fonts/*.woff2, Latin subset, OFL-1.1. build.py inlines each url("fonts/…")
-   as a data: URI so the exam stays one offline file. Bebas Neue = display headings only (one weight);
-   Inter (variable 100–900) = everything else. */
-@font-face { font-family: "Bebas Neue"; font-style: normal; font-weight: 400; font-display: swap; src: url("fonts/bebas-neue-latin-400.woff2") format("woff2"); }
-@font-face { font-family: "Inter"; font-style: normal; font-weight: 100 900; font-display: swap; src: url("fonts/inter-latin-wght.woff2") format("woff2"); }
+/* Font: design-system/fonts/cal-sans-ui-latin-wght.woff2, Cal Sans Text UI (OFL-1.1, github.com/calcom/sans-ui),
+   Latin subset, wght 400–700 live, the other axes pinned at their UI defaults (GEOM 25, YTAS 1520).
+   build.py inlines the url("fonts/…") as a data: URI so the exam stays one offline file.
+   One family for headings and text; hierarchy comes from size and weight, not a second face. */
+@font-face { font-family: "Cal Sans UI"; font-style: normal; font-weight: 400 700; font-display: swap; src: url("fonts/cal-sans-ui-latin-wght.woff2") format("woff2"); }
 
 :root {
   color-scheme: light;
 
   /* ---- Font families ---------------------------------------------------- */
-  --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
-  --font-display: "Bebas Neue", "Arial Narrow", Impact, sans-serif;  /* h1, h2, top-bar title, score */
+  --font-sans: "Cal Sans UI", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
   --font-read: Arial, "Liberation Sans", Arimo, "Helvetica Neue", Helvetica, sans-serif;  /* source viewer + quoted excerpts */
   --font-mono: ui-monospace, "SFMono-Regular", "Cascadia Mono", "Menlo", "Consolas", monospace;
 
@@ -40,9 +48,10 @@
   --fs-2xl: 2.25rem;     /* stat values */
   --fs-hero: 3.5rem;     /* result score */
 
-  --fw-regular: 400;
-  --fw-medium: 500;
-  --fw-semibold: 600;
+  /* Weights picked in the type prototype ("Strong"): the font is variable, 400-700 */
+  --fw-regular: 430;
+  --fw-medium: 530;
+  --fw-semibold: 650;
   --fw-bold: 700;
 
   --lh-tight: 1.2;
@@ -52,8 +61,13 @@
   --lh-none: 1;          /* icon glyphs, hero numbers */
 
   --tracking-caps: 0.06em;
-  --tracking-tight: -0.01em;
-  --tracking-display: 0.02em;   /* Bebas Neue is tight; open it slightly */
+  /* Tracking picked in the type prototype ("Tighter"). Cal Sans Text UI is spaced for 14px UI text;
+     larger sizes take more negative tracking. Declared per size group in components.css, because an
+     em value inherits as a fixed length and would over-tighten smaller children. */
+  --tracking-small: -0.012em;    /* xs / 2xs meta: badges, tags, row meta, small buttons */
+  --tracking-body: -0.026em;     /* body and sm text */
+  --tracking-large: -0.032em;    /* question stems, card titles, h3, stat values */
+  --tracking-display: -0.042em;  /* h1, h2, top-bar title, score */
 
   /* ---- Spacing scale (4px grid) ---------------------------------------- */
   --sp-0: 0;
@@ -92,9 +106,11 @@
   --h-bar: 0.5rem;       /* progress / meter bar thickness */
   --h-bar-lg: 0.75rem;
   --size-chip: 2.25rem;  /* question navigator chip */
-  --size-icon: 1.125rem;
-  --size-icon-sm: 0.875rem;
-  --size-icon-lg: 1.5rem;
+  --size-icon: 1.25rem;     /* 20px: inline and callout icons */
+  --size-icon-sm: 1rem;     /* 16px: icons in buttons, badges, citations */
+  --size-icon-lg: 1.75rem;  /* 28px: file icon in the source viewer */
+  --size-check: 1.125rem;   /* checkbox box */
+  --size-check-tick: 0.75rem;  /* the tick inside it, kept small so the box reads first */
   --size-key: 1.75rem;   /* option letter bubble */
 
   /* ---- Borders, radii, shadows ----------------------------------------- */
@@ -102,148 +118,149 @@
   --bw-2: 2px;
   --bw-3: 3px;
 
-  --radius-xs: 4px;
-  --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 14px;
+  --radius-xs: 3px;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
   --radius-pill: 999px;
 
-  --shadow-1: 0 1px 2px rgb(20 24 31 / 0.06), 0 1px 1px rgb(20 24 31 / 0.04);
-  --shadow-2: 0 4px 12px rgb(20 24 31 / 0.08), 0 1px 3px rgb(20 24 31 / 0.06);
-  --shadow-3: 0 16px 40px rgb(20 24 31 / 0.18), 0 2px 8px rgb(20 24 31 / 0.08);
+  --shadow-1: 0 1px 2px oklch(22% 0.007 95 / 0.06), 0 1px 1px oklch(22% 0.007 95 / 0.04);
+  --shadow-2: 0 4px 12px oklch(22% 0.007 95 / 0.08), 0 1px 3px oklch(22% 0.007 95 / 0.06);
+  --shadow-3: 0 16px 40px oklch(22% 0.007 95 / 0.18), 0 2px 8px oklch(22% 0.007 95 / 0.08);
   --focus-ring: 0 0 0 3px var(--c-focus);
 
   /* ---- Motion & layers -------------------------------------------------- */
   --dur-fast: 120ms;
   --dur-base: 200ms;
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --ease-out-strong: cubic-bezier(0.23, 1, 0.32, 1);   /* things arriving: picked-up and set-down cards */
+  --ease-move: cubic-bezier(0.77, 0, 0.175, 1);       /* things moving on screen: cards gliding aside */
   --z-sticky: 20;
   --z-drawer: 40;
   --z-toast: 60;
+  --z-drag: 80;          /* the held card while sorting sections */
 
   --opacity-disabled: 0.5;
   --opacity-muted: 0.72;
 
   /* ---- Color: neutrals -------------------------------------------------- */
-  --c-bg: #f6f6f3;            /* page */
-  --c-surface: #ffffff;       /* cards, questions */
-  --c-surface-2: #f0f0eb;     /* inset areas, table header, sidebar */
-  --c-surface-3: #e7e6e0;     /* hover on inset, track of bars */
-  --c-border: #e1e0d9;
-  --c-border-strong: #c9c7be;
-  --c-ink: #1b1d21;           /* primary text */
-  --c-ink-2: #474a51;         /* secondary text */
-  --c-ink-3: #686b72;         /* muted text, meta (≥4.5:1 on surface) */
-  --c-ink-inverse: #ffffff;
-  --c-scrim: rgb(15 17 21 / 0.45);
+  --c-bg: oklch(97.2% 0.004 95.0);            /* page */
+  --c-surface: oklch(100.0% 0 0);       /* cards, questions */
+  --c-surface-2: oklch(95.4% 0.006 95.0);     /* inset areas, table header, sidebar */
+  --c-surface-3: oklch(92.4% 0.007 95.0);     /* hover on inset, track of bars */
+  --c-border: oklch(90.6% 0.008 95.0);
+  --c-border-strong: oklch(83.0% 0.011 95.0);
+  --c-ink: oklch(22.5% 0.007 95.0);           /* primary text */
+  --c-ink-2: oklch(41.0% 0.010 95.0);         /* secondary text */
+  --c-ink-3: oklch(50.5% 0.011 95.0);         /* muted text, meta (≥4.5:1 on surface) */
+  --c-ink-inverse: oklch(100.0% 0 0);
+  --c-scrim: oklch(20% 0.006 95 / 0.45);
 
   /* ---- Color: accent (actions, current, links) ------------------------- */
-  --c-accent: #2f56d3;
-  --c-accent-strong: #2143ad;
-  --c-accent-soft: #e8edfc;
-  --c-accent-ink: #1e3c9c;    /* accent text on soft background */
-  --c-focus: rgb(47 86 211 / 0.35);
+  --c-accent: oklch(48.0% 0.160 262.0);
+  --c-accent-strong: oklch(41.0% 0.140 262.0);
+  --c-accent-soft: oklch(95.5% 0.019 262.0);
+  --c-accent-ink: oklch(41.0% 0.130 262.0);    /* accent text on soft background */
+  --c-focus: oklch(48% 0.16 262 / 0.35);
 
   /* ---- Color: semantic exam states ------------------------------------- */
-  --c-correct: #1c7a39;
-  --c-correct-soft: #e5f3e9;
-  --c-correct-border: #9fd1ad;
-  --c-incorrect: #b42318;
-  --c-incorrect-soft: #fcebe9;
-  --c-incorrect-border: #efb1aa;
-  --c-flag: #9a5b00;          /* flagged, warnings */
-  --c-flag-soft: #fdf2da;
-  --c-flag-border: #ecc774;
+  --c-correct: oklch(50.0% 0.125 150.0);
+  --c-correct-soft: oklch(95.5% 0.025 150.0);
+  --c-correct-border: oklch(83.0% 0.070 150.0);
+  --c-incorrect: oklch(50.0% 0.170 28.0);
+  --c-incorrect-soft: oklch(95.5% 0.022 28.0);
+  --c-incorrect-border: oklch(83.0% 0.075 28.0);
+  --c-flag: oklch(52.0% 0.108 68.0);          /* flagged, warnings */
+  --c-flag-soft: oklch(96.5% 0.035 86.0);
+  --c-flag-border: oklch(84.5% 0.100 86.0);
   --c-info: var(--c-accent-ink);
   --c-info-soft: var(--c-accent-soft);
-  --c-info-border: #b8c6f3;
-  --c-new: #6b3fc4;           /* "New" badge */
-  --c-new-soft: #f0eafc;
-  --c-highlight: #fff0a6;     /* <mark> excerpt in source viewer */
-  --c-highlight-ink: #1b1d21;
+  --c-info-border: oklch(83.0% 0.060 262.0);
+  --c-new: var(--c-accent-ink);      /* "New" badge: accent, never violet */
+  --c-new-soft: var(--c-accent-soft);
+  --c-highlight: oklch(95.0% 0.094 98.0);     /* <mark> excerpt in source viewer */
+  --c-highlight-ink: oklch(22.5% 0.007 95.0);
 
   /* ---- Color: mastery bands (validated set) ---------------------------- */
-  --c-band-mastered: #1f8f3f;
-  --c-band-solid: #2b7bb9;
-  --c-band-review: #d9910d;
-  --c-band-weak: #d03b3b;
-  --c-band-none: #9a9ca1;
-  --c-band-mastered-soft: #e4f3e8;
-  --c-band-solid-soft: #e3eff8;
-  --c-band-review-soft: #fcf1dc;
-  --c-band-weak-soft: #fbe7e7;
-  --c-band-none-soft: #eeeeec;
-  --c-band-mastered-ink: #17692f;
-  --c-band-solid-ink: #1f5d8c;
-  --c-band-review-ink: #8a5a00;
-  --c-band-weak-ink: #a82c2c;
-  --c-band-none-ink: #5d6066;
+  --c-band-mastered: oklch(57.2% 0.152 148.0);
+  --c-band-solid: oklch(56.5% 0.123 246.1);
+  --c-band-review: oklch(71.2% 0.149 73.3);
+  --c-band-weak: oklch(57.5% 0.186 25.2);
+  --c-band-none: oklch(69.3% 0.008 95.0);
+  --c-band-mastered-soft: oklch(95.5% 0.022 150.0);
+  --c-band-solid-soft: oklch(95.5% 0.020 243.0);
+  --c-band-review-soft: oklch(96.2% 0.030 80.0);
+  --c-band-weak-soft: oklch(95.5% 0.022 22.0);
+  --c-band-none-soft: oklch(95.0% 0.004 95.0);
+  --c-band-mastered-ink: oklch(47.0% 0.119 148.0);
+  --c-band-solid-ink: oklch(47.0% 0.099 246.0);
+  --c-band-review-ink: oklch(50.0% 0.102 73.0);
+  --c-band-weak-ink: oklch(48.0% 0.161 25.0);
+  --c-band-none-ink: oklch(48.8% 0.010 95.0);
 
   /* ---- File-type icon tints -------------------------------------------- */
-  --c-file-pdf: #c2412d;
-  --c-file-slides: #c7641a;
-  --c-file-doc: #2b62c4;
-  --c-file-text: #5d6066;
+  --c-file-pdf: oklch(55.6% 0.168 31.0);
+  --c-file-slides: oklch(61.1% 0.149 51.0);
+  --c-file-doc: oklch(51.5% 0.150 262.0);
+  --c-file-text: oklch(48.8% 0.010 95.0);
 }
 
 /* Dark theme — only when the viewer picks it with the toggle; light is the default. */
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --c-bg: #111214;
-  --c-surface: #1a1b1e;
-  --c-surface-2: #212226;
-  --c-surface-3: #2b2d32;
-  --c-border: #2d2f34;
-  --c-border-strong: #43464d;
-  --c-ink: #ececea;
-  --c-ink-2: #bfc1c5;
-  --c-ink-3: #9a9da3;
-  --c-ink-inverse: #111214;
-  --c-scrim: rgb(0 0 0 / 0.6);
+  --c-bg: oklch(18.2% 0.004 95.0);
+  --c-surface: oklch(22.2% 0.005 95.0);
+  --c-surface-2: oklch(25.3% 0.006 95.0);
+  --c-surface-3: oklch(29.7% 0.007 95.0);
+  --c-border: oklch(30.5% 0.007 95.0);
+  --c-border-strong: oklch(39.4% 0.009 95.0);
+  --c-ink: oklch(94.3% 0.004 95.0);
+  --c-ink-2: oklch(81.1% 0.006 95.0);
+  --c-ink-3: oklch(69.5% 0.008 95.0);
+  --c-ink-inverse: oklch(18.2% 0.004 95.0);
+  --c-scrim: oklch(0% 0 0 / 0.6);
 
-  --c-accent: #7d9bff;
-  --c-accent-strong: #a3b8ff;
-  --c-accent-soft: #1f2849;
-  --c-accent-ink: #b8c8ff;
-  --c-focus: rgb(125 155 255 / 0.45);
+  --c-accent: oklch(74.0% 0.120 262.0);
+  --c-accent-strong: oklch(81.0% 0.090 262.0);
+  --c-accent-soft: oklch(29.0% 0.055 262.0);
+  --c-accent-ink: oklch(85.0% 0.070 262.0);
+  --c-focus: oklch(74% 0.12 262 / 0.45);
 
-  --c-correct: #5cc27a;
-  --c-correct-soft: #16281c;
-  --c-correct-border: #2f5d3b;
-  --c-incorrect: #ff8a7e;
-  --c-incorrect-soft: #331a18;
-  --c-incorrect-border: #6e3029;
-  --c-flag: #f0b43c;
-  --c-flag-soft: #2e2512;
-  --c-flag-border: #6a5220;
-  --c-info-border: #34437a;
-  --c-new: #b99bff;
-  --c-new-soft: #271d40;
-  --c-highlight: #5a4c10;
-  --c-highlight-ink: #fff6d0;
+  --c-correct: oklch(76.0% 0.140 150.0);
+  --c-correct-soft: oklch(26.0% 0.035 150.0);
+  --c-correct-border: oklch(44.0% 0.075 150.0);
+  --c-incorrect: oklch(77.0% 0.125 27.0);
+  --c-incorrect-soft: oklch(26.0% 0.040 27.0);
+  --c-incorrect-border: oklch(41.0% 0.090 27.0);
+  --c-flag: oklch(81.0% 0.140 80.0);
+  --c-flag-soft: oklch(27.0% 0.035 85.0);
+  --c-flag-border: oklch(45.0% 0.075 84.0);
+  --c-info-border: oklch(40.0% 0.090 262.0);
+  --c-highlight: oklch(41.9% 0.078 95.0);
+  --c-highlight-ink: oklch(97.1% 0.045 96.0);
 
-  --c-band-mastered: #35a055;
-  --c-band-solid: #4a8fd0;
-  --c-band-review: #ad850a;
-  --c-band-weak: #e85d80;
-  --c-band-none: #6c6f76;
-  --c-band-mastered-soft: #17291d;
-  --c-band-solid-soft: #16243a;
-  --c-band-review-soft: #2b2310;
-  --c-band-weak-soft: #331a22;
-  --c-band-none-soft: #25262a;
-  --c-band-mastered-ink: #7fd499;
-  --c-band-solid-ink: #8fbdf0;
-  --c-band-review-ink: #e8c35c;
-  --c-band-weak-ink: #ff9bb3;
-  --c-band-none-ink: #b3b5ba;
+  --c-band-mastered: oklch(62.7% 0.147 149.7);
+  --c-band-solid: oklch(63.4% 0.121 249.0);
+  --c-band-review: oklch(63.8% 0.128 86.8);
+  --c-band-weak: oklch(66.5% 0.174 7.6);
+  --c-band-none: oklch(54.1% 0.011 95.0);
+  --c-band-mastered-soft: oklch(26.0% 0.035 152.0);
+  --c-band-solid-soft: oklch(26.0% 0.040 255.0);
+  --c-band-review-soft: oklch(26.0% 0.034 87.0);
+  --c-band-weak-soft: oklch(26.0% 0.040 5.0);
+  --c-band-none-soft: oklch(26.9% 0.006 95.0);
+  --c-band-mastered-ink: oklch(80.0% 0.118 153.0);
+  --c-band-solid-ink: oklch(79.0% 0.088 251.0);
+  --c-band-review-ink: oklch(83.0% 0.128 90.0);
+  --c-band-weak-ink: oklch(80.0% 0.112 5.0);
+  --c-band-none-ink: oklch(77.3% 0.007 95.0);
 
-  --c-file-pdf: #ff8c78;
-  --c-file-slides: #f5a15e;
-  --c-file-doc: #86a9ff;
-  --c-file-text: #b3b5ba;
+  --c-file-pdf: oklch(76.1% 0.143 31.0);
+  --c-file-slides: oklch(78.0% 0.130 58.0);
+  --c-file-doc: oklch(74.4% 0.120 262.0);
+  --c-file-text: oklch(77.3% 0.007 95.0);
 
-  --shadow-1: 0 1px 2px rgb(0 0 0 / 0.4);
-  --shadow-2: 0 4px 14px rgb(0 0 0 / 0.45);
-  --shadow-3: 0 18px 44px rgb(0 0 0 / 0.6);
+  --shadow-1: 0 1px 2px oklch(0% 0 0 / 0.4);
+  --shadow-2: 0 4px 14px oklch(0% 0 0 / 0.45);
+  --shadow-3: 0 18px 44px oklch(0% 0 0 / 0.6);
 }

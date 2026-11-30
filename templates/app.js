@@ -47,7 +47,7 @@
     analyze: 'compare related concepts side by side using the materials'
   };
   // Two choices on purpose: fewer decisions, and every non-sure right answer counts as a lucky guess.
-  var CONF = [['guess', 'Guessing'], ['sure', 'Sure']];
+  var CONF = [['sure', 'No'], ['guess', 'Yes']];  // one question, "Guessing?"; No (sure) is the default
   function lowConf(r) { return !!r.conf && r.conf !== 'sure'; }  // also covers 'unsure' in attempts saved before it was removed
   function isBinary(it) { return it.type === 'tf' || it.type === 'yesno'; }  // yesno: legacy exams only
   // Multi-select (msq): the answer key and the student's answer are sorted index arrays; scoring is all-or-nothing.
@@ -98,14 +98,14 @@
 
   /* ── 3. Mastery (mock exams only) ───────────────────────────────────── */
   var BANDS = {
-    weak: { label: 'Weak', glyph: '✕', rank: 0 },
-    review: { label: 'Needs review', glyph: '!', rank: 1 },
-    none: { label: 'Not attempted', glyph: '–', rank: 2 },
-    solid: { label: 'Solid', glyph: '✓', rank: 3 },
-    mastered: { label: 'Mastered', glyph: '★', rank: 4 }
+    weak: { label: 'Weak', rank: 0 },
+    review: { label: 'Needs review', rank: 1 },
+    none: { label: 'Not attempted', rank: 2 },
+    solid: { label: 'Solid', rank: 3 },
+    mastered: { label: 'Mastered', rank: 4 }
   };
   function bandOf(p) { return p == null ? 'none' : p >= 85 ? 'mastered' : p >= 70 ? 'solid' : p >= 50 ? 'review' : 'weak'; }
-  function bandPill(b) { var d = BANDS[b] || BANDS.none; return '<span class="band" data-band="' + b + '"><span class="band__dot" aria-hidden="true">' + d.glyph + '</span>' + d.label + '</span>'; }
+  function bandPill(b) { var d = BANDS[b] || BANDS.none; return '<span class="band" data-band="' + b + '">' + d.label + '</span>'; }
   function topicScore(a, tid) {
     var c = 0, n = 0;
     a.items.forEach(function (r) { if (r.topic === tid) { n++; if (r.result) c++; } });
@@ -151,7 +151,7 @@
     var d = cur - prev;
     if (d > 0) return '<span class="trend trend--up" title="Change since previous mock exam">▲ +' + d + '</span>';
     if (d < 0) return '<span class="trend trend--down" title="Change since previous mock exam">▼ ' + d + '</span>';
-    return '<span class="trend trend--flat" title="No change since previous mock exam">– 0</span>';
+    return '<span class="trend trend--flat" title="No change since previous mock exam">±0</span>';
   }
 
   /* ── 4. Citations ───────────────────────────────────────────────────── */
@@ -237,25 +237,27 @@
     var mm = masteryMap(), run = store.inProgress, attempts = store.attempts;
     var h = '<div class="page stack stack--xl">';
     h += pageHead('', '<span class="visually-hidden">' + esc(M.title) + '</span>',
-      'Version ' + esc(M.version) + ' · Last updated ' + esc(fmtDate(M.generated)) + ' · ' + plural(BANK.length, 'item') + ' in the bank · ' + M.exam_length + '-item mock exam');
+      'Version ' + esc(M.version) + ', updated ' + esc(fmtDate(M.generated)) + '. ' + plural(BANK.length, 'question') + ' in the bank.');
 
     if (run) {
       var ans = Object.keys(run.answers).length;
-      h += callout('warning', 'history', 'You have a mock exam in progress',
-        ans + ' of ' + run.items.length + ' answered · ' + fmtDur(run.elapsed) + ' elapsed. Your answers are saved in this browser.',
+      h += callout('warning', 'hourglass', 'You have a mock exam in progress',
+        ans + ' of ' + run.items.length + ' answered, ' + fmtDur(run.elapsed) + ' elapsed. Your answers are saved in this browser.',
         '<button class="btn btn--primary btn--sm" data-action="resume">' + icon('play', 'icon--sm') + 'Resume exam</button><button class="btn btn--sm btn--danger" data-action="discard">' + icon('trash', 'icon--sm') + 'Discard</button>');
     }
     var last = M.changelog && M.changelog.length ? M.changelog[M.changelog.length - 1] : null;
-    if (M.version > 1 && last) h += callout('neutral', 'history', 'New in version ' + esc(last.version), esc(last.summary));
+    if (M.version > 1 && last) h += callout('neutral', 'list-plus', 'New in version ' + esc(last.version), esc(last.summary));
 
-    h += '<div class="grid grid--3">';
-    h += '<button class="card card--interactive card--accent entry" data-action="' + (run ? 'resume' : 'start-order') + '"><span class="card__title">' + (run ? 'Resume mock exam' : 'Mock exam') + '</span>' +
-      '<span class="card__desc">' + M.exam_length + ' items across ' + plural(TOPICS.length, 'topic') + '. Answers are revealed only after you submit. This is what measures mastery.</span></button>';
+    h += '<div class="home-start">';
+    h += '<div class="card home-start__main"><div class="stack stack--sm"><h2>Mock exam</h2>' +
+      '<p class="card__desc">' + M.exam_length + ' items across ' + plural(TOPICS.length, 'topic') + '. Answers are revealed only after submission. This measures your mastery on a topic.</p></div>' +
+      '<div class="card__foot"><button type="button" class="btn btn--primary btn--lg" data-action="' + (run ? 'resume' : 'start-order') + '">' + icon('play', 'icon--sm') + (run ? 'Resume mock exam' : 'Start mock exam') + '</button></div></div>';
+    h += '<div class="stack">';
     h += '<button class="card card--interactive entry" data-action="picker"><span class="card__title">Practice by topic</span>' +
-      '<span class="card__desc">One topic at a time with instant feedback, weakest areas first.</span></button>';
+      '<span class="card__desc">One topic at a time with instant feedback. Your weakest areas are highlighted.</span></button>';
     h += '<button class="card card--interactive entry" data-action="sources"><span class="card__title">Browse sources</span>' +
-      '<span class="card__desc">' + plural(SOURCES.length, 'file') + ' in <span class="strong">sources/</span>. Every question links to the exact page it came from.</span></button>';
-    h += '</div>';
+      '<span class="card__desc">' + plural(SOURCES.length, 'file') + ' in <span class="strong">sources/</span>. Every question links to the exact page it comes from.</span></button>';
+    h += '</div></div>';
 
     // Mastery panel
     h += '<div class="grid grid--2">';
@@ -264,7 +266,7 @@
     TOPICS.forEach(function (t) {
       var m = mm[t.id];
       h += '<li class="row"><div class="row__main"><span class="row__title">' + esc(t.name) + (isNewTopic(t, mm) ? ' <span class="badge badge--new">' + 'New</span>' : '') + '</span>' +
-        '<span class="row__meta">' + (m.last ? m.last.correct + ' of ' + m.last.total + ' correct (' + m.pct + '%) · ' : '') + plural(m.exams, 'mock exam') + '</span></div>' +
+        '<span class="row__meta">' + (m.last ? m.last.correct + ' of ' + m.last.total + ' correct (' + m.pct + '%) last time, ' : '') + plural(m.exams, 'mock exam') + ' taken</span></div>' +
         '<div class="row__aside">' + trendHTML(m.pct, m.prevPct) + bandPill(m.band) + '</div></li>';
     });
     h += '</ul></div></section>';
@@ -277,8 +279,8 @@
       h += '<div class="card card--flush"><ul class="rows">';
       attempts.slice().reverse().forEach(function (a) {
         var n = store.attempts.indexOf(a) + 1, c = a.items.filter(function (r) { return r.result; }).length, p = pct(c, a.items.length);
-        h += '<li class="row row--link" data-action="open-attempt" data-id="' + esc(a.id) + '" tabindex="0" role="link"><div class="row__main"><span class="row__title">Attempt ' + n + ' · ' + esc(fmtDate(a.date, true)) + '</span>' +
-          '<span class="row__meta">' + c + ' of ' + a.items.length + ' correct · took ' + fmtDur(a.duration) + '</span></div><div class="row__aside"><span class="strong num">' + p + '%</span>' + bandPill(bandOf(p)) + icon('chevron-right', 'icon--sm') + '</div></li>';
+        h += '<li class="row row--link" data-action="open-attempt" data-id="' + esc(a.id) + '" tabindex="0" role="link"><div class="row__main"><span class="row__title">Attempt ' + n + ' on ' + esc(fmtDate(a.date, true)) + '</span>' +
+          '<span class="row__meta">' + c + ' of ' + a.items.length + ' correct in ' + fmtDur(a.duration) + '</span></div><div class="row__aside"><span class="strong num">' + p + '%</span>' + bandPill(bandOf(p)) + icon('chevron-right', 'icon--sm') + '</div></li>';
       });
       h += '</ul></div>';
     }
@@ -297,23 +299,23 @@
     var rec = recommendedOrder(mm).join(), cur = ui.order.join();
     var which = cur === rec && hasAttempts ? 'Recommended order (weakest first)' : cur === courseOrder().join() ? 'Course order' : 'Custom order';
     var h = '<div class="page page--read stack stack--lg">';
-    h += pageHead('Mock exam · step 1 of 2', 'Choose your section order',
-      'Drag the sections, or use the arrows. ' + M.exam_length + ' items' + (M.timer_minutes ? ' · ' + M.timer_minutes + '-minute timer' : ' · untimed') + '. Answers are revealed after you submit.', BACK_BTN);
-    h += hasAttempts ? callout('', 'info', 'Weakest topics first is recommended', 'Based on your latest mock exam, topics are ordered weakest to strongest; topics you haven’t attempted come right after the weak ones.')
-      : callout('neutral', 'info', 'Course order', 'After your first mock exam, a recommended order (weakest topics first) will appear here.');
+    h += pageHead('', 'Choose your section order',
+      'Drag the sections, or use the arrows to order the sequence of topics in the mock exam. ' + M.exam_length + ' items in total' + (M.timer_minutes ? ', with a ' + M.timer_minutes + '-minute timer' : '') + '. Answers are revealed after submission.', BACK_BTN);
+    h += hasAttempts ? callout('', 'arrow-up-narrow-wide', 'Weakest topics first is recommended', 'Based on your latest mock exam, topics are ordered weakest to strongest; topics you haven’t attempted come right after the weak ones.')
+      : callout('neutral', 'list-ordered', 'Course order', 'After your first mock exam, a recommended order (weakest topics first) will appear here.');
     h += '<div class="cluster cluster--between"><span class="small muted">Using: <span class="strong">' + which + '</span></span><div class="cluster">' +
-      '<button class="btn btn--sm" data-action="order-rec"' + (hasAttempts ? '' : ' disabled') + '>' + icon('target', 'icon--sm') + 'Use recommended order</button>' +
-      '<button class="btn btn--sm" data-action="order-course">' + icon('list', 'icon--sm') + 'Use course order</button></div></div>';
+      '<button class="btn btn--sm" data-action="order-rec"' + (hasAttempts ? '' : ' disabled') + '>' + icon('arrow-up-narrow-wide', 'icon--sm') + 'Use recommended order</button>' +
+      '<button class="btn btn--sm" data-action="order-course">' + icon('list-ordered', 'icon--sm') + 'Use course order</button></div></div>';
     h += '<ol class="reorder" aria-label="Exam sections in order">';
     ui.order.forEach(function (tid, i) {
       var t = TOPIC[tid], m = mm[tid];
-      h += '<li class="reorder__item" draggable="true" data-topic="' + esc(tid) + '"><span class="reorder__handle" aria-hidden="true">' + icon('grip') + '</span><span class="reorder__index" aria-hidden="true"></span>' +
+      h += '<li class="reorder__item" data-topic="' + esc(tid) + '"><span class="reorder__handle" aria-hidden="true">' + icon('grip') + '</span><span class="reorder__index" aria-hidden="true"></span>' +
         '<span class="reorder__name">' + esc(t.name) + '</span><span class="reorder__meta"><span>' + plural(t.exam_quota, 'item') + '</span>' + bandPill(m.band) + '</span>' +
         '<span class="reorder__moves"><button class="btn btn--icon btn--sm" data-action="move" data-topic="' + esc(tid) + '" data-dir="-1" aria-label="Move ' + esc(t.name) + ' up"' + (i === 0 ? ' disabled' : '') + '>' + icon('chevron-up', 'icon--sm') + '</button>' +
         '<button class="btn btn--icon btn--sm" data-action="move" data-topic="' + esc(tid) + '" data-dir="1" aria-label="Move ' + esc(t.name) + ' down"' + (i === ui.order.length - 1 ? ' disabled' : '') + '>' + icon('chevron-down', 'icon--sm') + '</button></span></li>';
     });
     h += '</ol>';
-    h += '<div class="cluster cluster--between"><label class="check"><input type="checkbox" data-action="shuffle-within"' + (ui.shuffleWithin ? ' checked' : '') + '>Shuffle questions within each section</label>' +
+    h += '<div class="cluster cluster--between"><label class="check"><input type="checkbox" data-action="shuffle-within"' + (ui.shuffleWithin ? ' checked' : '') + '><span class="check__box" aria-hidden="true"><svg class="icon"><use href="#i-check"/></svg></span>Shuffle questions within each section</label>' +
       '<button class="btn btn--primary btn--lg" data-action="start-exam">' + icon('play', 'icon--sm') + 'Start mock exam</button></div></div>';
     return h;
   };
@@ -368,8 +370,7 @@
     return h + '</ul>';
   }
   function qMeta(numLabel, it, extra) {
-    return '<div class="question__meta"><span class="question__number">' + numLabel + '</span><span class="tag">' + esc(TOPIC[it.topic] ? TOPIC[it.topic].name : it.topic) + '</span>' +
-      '<span class="tag">' + (it.type === 'tf' ? 'True / False' : it.type === 'yesno' ? 'Yes / No' : isMulti(it) ? 'Multiple select' : 'Multiple choice') + '</span>' + (extra || '') + '</div>';
+    return '<div class="question__meta"><span class="question__number">' + numLabel + '</span>' + (extra || '') + '</div>';
   }
   function stemHTML(it) { return '<p class="question__stem">' + esc(it.stem) + '</p>' + (isMulti(it) ? '<p class="small muted">Select all that apply.</p>' : ''); }
   function revealStates(key, ans, n) {
@@ -381,13 +382,13 @@
     return { states: states, statuses: statuses };
   }
   function examQuestionHTML(run, i, seen) {
-    var id = run.items[i], it = ITEM[id], flagged = !!run.flags[id], conf = run.conf[id] || '';
+    var id = run.items[i], it = ITEM[id], flagged = !!run.flags[id], conf = run.conf[id] || 'sure';
     var h = '<article class="question" id="q-' + i + '" data-index="' + i + '"' + (run.mode === 'all' && run.cur === i ? ' data-current="true"' : '') + '>';
     h += qMeta('Question ' + (i + 1) + ' of ' + run.items.length, it, isNewItem(it, seen) ? '<span class="badge badge--new">New</span>' : '');
     h += stemHTML(it);
     h += optionsHTML(it, { name: 'q-' + id, action: 'answer', checked: run.answers[id], seed: run.id });
     h += '<div class="question__tools"><button type="button" class="btn btn--sm" data-action="flag" data-id="' + esc(id) + '" aria-pressed="' + flagged + '">' + icon('flag', 'icon--sm') + (flagged ? 'Flagged' : 'Flag for review') + '</button>' +
-      '<div class="cluster"><span class="segmented__caption">Confidence</span><div class="segmented" role="radiogroup" aria-label="Confidence">';
+      '<div class="cluster"><span class="segmented__caption">Guessing</span><div class="segmented" role="radiogroup" aria-label="Guessing">';
     CONF.forEach(function (c) {
       h += '<span class="segmented__option"><input type="radio" id="c-' + esc(id) + '-' + c[0] + '" name="c-' + esc(id) + '" value="' + c[0] + '" data-action="conf" data-id="' + esc(id) + '"' + (conf === c[0] ? ' checked' : '') + '><label class="segmented__label" for="c-' + esc(id) + '-' + c[0] + '">' + c[1] + '</label></span>';
     });
@@ -425,13 +426,13 @@
     if (!run) return VIEWS.home();
     var seen = attemptedIds();
     var h = '<div class="statusbar"><div class="page"><div class="statusbar__inner">' +
-      '<button type="button" class="btn btn--sm drawer-toggle" data-action="drawer" aria-controls="qnav-drawer" aria-expanded="false">' + icon('list', 'icon--sm') + 'Questions</button>' +
+      '<button type="button" class="btn btn--sm drawer-toggle" data-action="drawer" aria-controls="qnav-drawer" aria-expanded="false">' + icon('layout-grid', 'icon--sm') + 'Questions</button>' +
       '<div class="grow" id="exam-status">' + examStatusHTML(run) + '</div>' +
-      '<span class="timer" id="timer"' + (M.timer_minutes && (M.timer_minutes * 60000 - run.elapsed) < 300000 ? ' data-warn="true"' : '') + '>' + icon('clock', 'icon--sm') + '<span id="timer-text">' + timerText(run) + '</span></span>' +
+      '<span class="timer" id="timer"' + (M.timer_minutes && (M.timer_minutes * 60000 - run.elapsed) < 300000 ? ' data-warn="true"' : '') + '>' + icon('timer', 'icon--sm') + '<span id="timer-text">' + timerText(run) + '</span></span>' +
       '<div class="segmented" role="radiogroup" aria-label="View">' +
       '<span class="segmented__option"><input type="radio" id="mode-one" name="mode" value="one" data-action="mode"' + (run.mode === 'one' ? ' checked' : '') + '><label class="segmented__label" for="mode-one">One at a time</label></span>' +
       '<span class="segmented__option"><input type="radio" id="mode-all" name="mode" value="all" data-action="mode"' + (run.mode === 'all' ? ' checked' : '') + '><label class="segmented__label" for="mode-all">All</label></span></div>' +
-      '<button type="button" class="btn btn--primary btn--sm" data-action="submit-open">' + icon('check', 'icon--sm') + 'Submit</button></div></div></div>';
+      '<button type="button" class="btn btn--primary btn--sm" data-action="submit-open">' + icon('clipboard-check', 'icon--sm') + 'Submit</button></div></div></div>';
 
     h += '<div class="page"><div class="split">';
     h += '<aside class="sidebar sidebar--drawer" id="qnav-drawer" data-open="false" aria-label="Question navigator"><div class="sidebar__head"><span class="eyebrow">Sections</span>' +
@@ -445,7 +446,7 @@
       h += '<div class="stack stack--xs"><span class="eyebrow">Section ' + (si + 1) + ' of ' + run.sections.length + '</span><h2>' + esc(TOPIC[run.sections[si].topic].name) + '</h2></div>';
       h += examQuestionHTML(run, run.cur, seen);
       h += '<div class="cluster cluster--between"><button type="button" class="btn" data-action="prev"' + (run.cur === 0 ? ' disabled' : '') + '>' + icon('chevron-left', 'icon--sm') + 'Previous</button>' +
-        (run.cur === run.items.length - 1 ? '<button type="button" class="btn btn--primary" data-action="submit-open">' + icon('check', 'icon--sm') + 'Review &amp; submit</button>'
+        (run.cur === run.items.length - 1 ? '<button type="button" class="btn btn--primary" data-action="submit-open">' + icon('clipboard-check', 'icon--sm') + 'Review &amp; submit</button>'
           : '<button type="button" class="btn btn--primary" data-action="next">Next' + icon('chevron-right', 'icon--sm') + '</button>') + '</div>';
     } else {
       var i = 0;
@@ -453,7 +454,7 @@
         h += '<div class="stack stack--xs"><span class="eyebrow">Section ' + (si2 + 1) + ' of ' + run.sections.length + '</span><h2>' + esc(TOPIC[s.topic].name) + '</h2></div>';
         s.items.forEach(function () { h += examQuestionHTML(run, i, seen); i++; });
       });
-      h += '<div class="cluster cluster--end"><button type="button" class="btn btn--primary btn--lg" data-action="submit-open">' + icon('check', 'icon--sm') + 'Review &amp; submit</button></div>';
+      h += '<div class="cluster cluster--end"><button type="button" class="btn btn--primary btn--lg" data-action="submit-open">' + icon('clipboard-check', 'icon--sm') + 'Review &amp; submit</button></div>';
     }
     h += '<div class="kbd-hints"><span><span class="kbd">←</span> <span class="kbd">→</span> previous / next</span><span><span class="kbd">1</span>–<span class="kbd">5</span> or <span class="kbd">A</span>–<span class="kbd">E</span> answer</span><span><span class="kbd">T</span> <span class="kbd">F</span> true / false</span><span><span class="kbd">M</span> flag</span></div>';
     h += '</div></div></div>';
@@ -515,7 +516,7 @@
     var run = store.inProgress; if (!run) return;
     var items = run.items.filter(function (id) { return ITEM[id]; }).map(function (id) {
       var it = ITEM[id], sec = reveal(id), ans = run.answers[id];
-      return { id: id, topic: it.topic, concept: it.concept, level: it.level, answer: ans == null ? null : ans, result: sameAnswer(ans, sec.answer), conf: run.conf[id] || null, flag: !!run.flags[id] };
+      return { id: id, topic: it.topic, concept: it.concept, level: it.level, answer: ans == null ? null : ans, result: sameAnswer(ans, sec.answer), conf: run.conf[id] || (ans == null ? null : 'sure'), flag: !!run.flags[id] };
     });
     var attempt = { id: run.id, date: new Date().toISOString(), order: run.order, duration: run.elapsed, version: M.version, items: items };
     store.attempts.push(attempt); store.inProgress = null; save();
@@ -558,25 +559,25 @@
     if (A.misconceptions.length) {
       var ids = A.misconceptions.map(function (r) { return r.id; });
       var labels = uniq(A.misconceptions.map(function (r) { return conceptLabel(r.concept); })).slice(0, 3);
-      plan.push('<span class="strong">Fix misconceptions first.</span> You were sure but wrong on ' + esc(labels.join('; ')) + '. Re-read ' + groupedCitations(ids));
+      plan.push('Fix misconceptions first. You were sure but wrong on ' + esc(labels.join('; ')) + '. Re-read ' + groupedCitations(ids));
     }
     A.ranked.filter(function (t) { return t.band === 'weak' || t.band === 'review'; }).forEach(function (t) {
       if (plan.length >= 5) return;
       var labels = t.missedConcepts.slice(0, 3).map(function (c) { return conceptLabel(c.id); });
-      plan.push('<span class="strong">Re-study ' + esc(TOPIC[t.tid].name) + ' (' + t.pct + '%).</span> Focus on ' + esc(labels.join('; ')) + '. Read ' + groupedCitations(t.missedIds) +
+      plan.push('Re-study ' + esc(TOPIC[t.tid].name) + ' (' + t.pct + '%). Focus on ' + esc(labels.join('; ')) + '. Read ' + groupedCitations(t.missedIds) +
         ' then <button type="button" class="btn btn--link" data-action="practice-topic" data-topic="' + esc(t.tid) + '">practice this topic</button>.');
     });
     if (A.lucky.length && plan.length < 6) {
-      plan.push('<span class="strong">Firm up lucky guesses.</span> You got ' + plural(A.lucky.length, 'item') + ' right while guessing. Review ' + groupedCitations(A.lucky.map(function (r) { return r.id; })));
+      plan.push('Firm up lucky guesses. You got ' + plural(A.lucky.length, 'item') + ' right while guessing. Review ' + groupedCitations(A.lucky.map(function (r) { return r.id; })));
     }
     if (A.levels.length > 1 && plan.length < 6) {
       var lv = A.levels.slice().sort(function (x, y) { return pct(x.correct, x.total) - pct(y.correct, y.total); })[0];
-      if (pct(lv.correct, lv.total) < 70) plan.push('<span class="strong">Train ' + LEVEL_LABEL[lv.level].toLowerCase() + ' questions (' + pct(lv.correct, lv.total) + '%).</span> In your practice sessions, ' + LEVEL_HINT[lv.level] + '.');
+      if (pct(lv.correct, lv.total) < 70) plan.push('Train ' + LEVEL_LABEL[lv.level].toLowerCase() + ' questions (' + pct(lv.correct, lv.total) + '%). In your practice sessions, ' + LEVEL_HINT[lv.level] + '.');
     }
     if (plan.length < 3) {
       var low = A.ranked[0];
-      if (low) plan.push('<span class="strong">Keep ' + esc(TOPIC[low.tid].name) + ' fresh.</span> It was your lowest section at ' + low.pct + '%. <button type="button" class="btn btn--link" data-action="practice-topic" data-topic="' + esc(low.tid) + '">Practice it</button>.');
-      plan.push('<span class="strong">Retake a mock exam in a few days</span> with the recommended order, and check that your weakest sections improve.');
+      if (low) plan.push('Keep ' + esc(TOPIC[low.tid].name) + ' fresh. It was your lowest section at ' + low.pct + '%. <button type="button" class="btn btn--link" data-action="practice-topic" data-topic="' + esc(low.tid) + '">Practice it</button>.');
+      plan.push('Retake a mock exam in a few days with the recommended order, and check that your weakest sections improve.');
     }
     return plan.slice(0, 6);
   }
@@ -597,7 +598,7 @@
     var sec = reveal(r.id), rs = revealStates(sec.answer, r.answer, it.options.length);
     var extra = (r.result ? '<span class="badge badge--correct">' + icon('check', 'icon--sm') + 'Correct</span>' : r.answer == null ? '<span class="badge badge--incorrect">' + icon('x', 'icon--sm') + 'Unanswered</span>' : '<span class="badge badge--incorrect">' + icon('x', 'icon--sm') + 'Incorrect</span>') +
       (r.flag ? '<span class="badge badge--flag">' + icon('flag', 'icon--sm') + 'Flagged</span>' : '') +
-      (r.conf ? '<span class="badge badge--outline">' + (r.conf === 'sure' ? 'Sure' : 'Guessing') + '</span>' : '');
+      (r.conf === 'guess' ? '<span class="badge badge--outline">Guessing</span>' : '');
     var fb = r.result ? 'correct' : 'incorrect';
     return '<article class="question" id="review-' + esc(r.id) + '">' + qMeta('Question ' + n, it, extra) + stemHTML(it) +
       optionsHTML(it, { disabled: true, states: rs.states, statuses: rs.statuses, seed: seed }) +
@@ -605,16 +606,16 @@
   }
   VIEWS.results = function (p) {
     var a = store.attempts.filter(function (x) { return x.id === p.id; })[0];
-    if (!a) return '<div class="page">' + callout('danger', 'alert', 'Attempt not found', 'It may have been removed when browser data was cleared.', '<button class="btn btn--sm" data-action="home">Back</button>') + '</div>';
+    if (!a) return '<div class="page">' + callout('danger', 'search-x', 'Attempt not found', 'It may have been removed when browser data was cleared.', '<button class="btn btn--sm" data-action="home">Back</button>') + '</div>';
     var A = analyze(a), band = bandOf(A.p);
     var h = '<div class="page stack stack--xl">';
-    h += pageHead('Mock exam results · attempt ' + A.n, esc(fmtDate(a.date, true)), 'Mastery below is updated from this attempt.',
-      BACK_BTN + '<button class="btn btn--sm" data-action="print">' + icon('print', 'icon--sm') + 'Print / Save PDF</button><button class="btn btn--sm btn--primary" data-action="retake">' + icon('target', 'icon--sm') + 'Retake with recommended order</button>');
+    h += pageHead('Results for attempt ' + A.n, esc(fmtDate(a.date, true)), 'Mastery below is updated from this attempt.',
+      BACK_BTN + '<button class="btn btn--sm" data-action="print">' + icon('print', 'icon--sm') + 'Print / Save PDF</button><button class="btn btn--sm btn--primary" data-action="retake">' + icon('rotate-ccw', 'icon--sm') + 'Retake with recommended order</button>');
 
     h += '<div class="score-hero"><div class="stack stack--sm"><span class="score-hero__value">' + A.p + '%</span>' + bandPill(band) + '</div><div class="stack">' +
-      '<p class="score-hero__caption">' + A.correct + ' of ' + A.total + ' correct' + (A.prevP != null ? ' · ' + trendHTML(A.p, A.prevP) + ' vs previous mock exam (' + A.prevP + '%)' : ' · your first mock exam') + '</p>' +
+      '<p class="score-hero__caption">' + A.correct + ' of ' + A.total + ' correct' + (A.prevP != null ? '. ' + trendHTML(A.p, A.prevP) + ' since your previous mock exam (' + A.prevP + '%).' : ' in your first mock exam.') + '</p>' +
       '<p class="small">' + (A.misconceptions.length ? '<span class="strong text-incorrect">' + plural(A.misconceptions.length, 'misconception') + '</span> (wrong while sure)' : 'No misconceptions') +
-      ' · ' + plural(A.lucky.length, 'lucky guess', 'lucky guesses') + ' · ' + A.flagged + ' flagged · took ' + fmtDur(a.duration) + (M.timer_minutes ? ' of ' + M.timer_minutes + ' min' : '') + '</p>' +
+      ', ' + plural(A.lucky.length, 'lucky guess', 'lucky guesses') + ', ' + A.flagged + ' flagged. Took ' + fmtDur(a.duration) + (M.timer_minutes ? ' of ' + M.timer_minutes + ' min' : '') + '.</p>' +
       '</div></div>';
 
     // Section breakdown
@@ -632,20 +633,20 @@
         h += '<div class="card"><div class="card__head"><div class="grow stack stack--xs"><span class="card__title">' + esc(TOPIC[t.tid].name) + '</span><span class="small muted">' + t.correct + ' of ' + t.total + ' correct</span></div>' + bandPill(t.band) + '</div>' +
           '<p class="eyebrow">Missed concepts</p><ul class="concept-list">' + t.missedConcepts.map(function (c) { return '<li class="concept"><span class="concept__label">' + esc(conceptLabel(c.id)) + '</span><span class="small muted nowrap">missed ' + c.missed + ' of ' + c.total + '</span></li>'; }).join('') + '</ul>' +
           '<p class="eyebrow">Where to study</p><div class="cluster">' + groupedCitations(t.missedIds) + '</div>' +
-          '<div class="card__foot no-print"><button class="btn btn--sm btn--primary" data-action="practice-topic" data-topic="' + esc(t.tid) + '">' + icon('layers', 'icon--sm') + 'Practice this topic</button></div></div>';
+          '<div class="card__foot no-print"><button class="btn btn--sm btn--primary" data-action="practice-topic" data-topic="' + esc(t.tid) + '">' + icon('pencil-line', 'icon--sm') + 'Practice this topic</button></div></div>';
       });
       h += '</div>';
     } else {
       h += callout('success', 'check', 'No weak topics this time', 'Every section scored 70% or higher. Use the study plan below to keep it that way.');
     }
     var mcList = function (list) {
-      return '<ul class="concept-list">' + list.map(function (r) { var n = a.items.indexOf(r) + 1; return '<li class="concept"><span class="concept__label"><a href="#review-' + esc(r.id) + '" data-action="to-review" data-id="' + esc(r.id) + '">Q' + n + '</a> · ' + esc(conceptLabel(r.concept)) + '</span>' + itemCitation(r.id) + '</li>'; }).join('') + '</ul>';
+      return '<ul class="concept-list">' + list.map(function (r) { var n = a.items.indexOf(r) + 1; return '<li class="concept"><span class="concept__label"><a href="#review-' + esc(r.id) + '" data-action="to-review" data-id="' + esc(r.id) + '">Q' + n + '</a>: ' + esc(conceptLabel(r.concept)) + '</span>' + itemCitation(r.id) + '</li>'; }).join('') + '</ul>';
     };
     h += '<div class="grid grid--2">';
     h += A.misconceptions.length ? callout('danger', 'alert', 'Misconceptions: ' + A.misconceptions.length + ' (top priority)', '<p class="small">You marked these Sure and got them wrong. They are the likeliest to cost you marks on the real exam.</p>' + mcList(A.misconceptions))
       : callout('success', 'check', 'No misconceptions', 'Every answer you marked Sure was correct.');
-    h += A.lucky.length ? callout('warning', 'help', 'Lucky guesses: ' + A.lucky.length, '<p class="small">Right, but you were guessing, so you don’t know these yet.</p>' + mcList(A.lucky))
-      : callout('neutral', 'info', 'No lucky guesses', 'None of your correct answers were marked Guessing.');
+    h += A.lucky.length ? callout('warning', 'dices', 'Lucky guesses: ' + A.lucky.length, '<p class="small">Right, but you were guessing, so you don’t know these yet.</p>' + mcList(A.lucky))
+      : callout('neutral', 'dices', 'No lucky guesses', 'None of your correct answers were marked Guessing.');
     h += '</div>';
 
     if (A.levels.length) {
@@ -657,7 +658,7 @@
           '<span class="meter__track" role="img" aria-label="' + lp + '%"><span class="meter__fill" style="--pct: ' + lp + '"></span></span><span class="meter__value">' + l.correct + '/' + l.total + '</span><span class="meter__band"><span class="small muted num">' + lp + '%</span></span></summary>' +
           '<ul class="concept-list level__items">' + l.items.map(function (r) {
             var n = a.items.indexOf(r) + 1;
-            return '<li class="concept"><span class="concept__label"><a href="#review-' + esc(r.id) + '" data-action="to-review" data-id="' + esc(r.id) + '">Q' + n + '</a> · ' + esc(conceptLabel(r.concept)) + '</span>' +
+            return '<li class="concept"><span class="concept__label"><a href="#review-' + esc(r.id) + '" data-action="to-review" data-id="' + esc(r.id) + '">Q' + n + '</a>: ' + esc(conceptLabel(r.concept)) + '</span>' +
               (r.result ? '<span class="badge badge--correct">' + icon('check', 'icon--sm') + 'Correct</span>' : '<span class="badge badge--incorrect">' + icon('x', 'icon--sm') + (r.answer == null ? 'Unanswered' : 'Incorrect') + '</span>') + '</li>';
           }).join('') + '</ul></details></li>';
       });
@@ -683,7 +684,7 @@
     });
     if (!shown) h += '<div class="empty"><span class="empty__title">No ' + (ui.filter === 'low' ? 'guessed' : ui.filter) + ' questions in this attempt</span><button type="button" class="btn btn--sm" data-action="filter" data-filter="all">Show all ' + counts.all + '</button></div>';
     h += '</div></section>';
-    h += '<div class="cluster cluster--between no-print"><button class="btn btn--ghost" data-action="home">' + icon('arrow-left', 'icon--sm') + 'Back</button><button class="btn btn--primary" data-action="retake">' + icon('target', 'icon--sm') + 'Retake with recommended order</button></div>';
+    h += '<div class="cluster cluster--between no-print"><button class="btn btn--ghost" data-action="home">' + icon('arrow-left', 'icon--sm') + 'Back</button><button class="btn btn--primary" data-action="retake">' + icon('rotate-ccw', 'icon--sm') + 'Retake with recommended order</button></div>';
     h += '</div>';
     return h;
   };
@@ -709,7 +710,7 @@
     var focus = TOPICS.filter(function (t) { return mm[t.id].band === 'weak' || mm[t.id].band === 'review'; })
       .sort(function (x, y) { return (mm[x.id].pct || 0) - (mm[y.id].pct || 0); });
     h += '<section class="section">' + sectionHead('Focus areas', last ? 'From your latest mock exam (' + fmtDate(last.date) + ').' : '');
-    if (!last) h += callout('neutral', 'info', 'Focus areas appear after your first mock exam', 'Until then, topics are listed in course order below.');
+    if (!last) h += callout('neutral', 'target', 'Focus areas appear after your first mock exam', 'Until then, topics are listed in course order below.');
     else if (!focus.length) h += callout('success', 'check', 'No weak topics in your latest mock exam', 'Pick any topic below to keep it fresh.');
     else { h += '<div class="grid grid--3">'; focus.forEach(function (t) { h += topicCard(t, mm, seen, last); }); h += '</div>'; }
     h += '</section>';
@@ -725,11 +726,11 @@
     var subs = (t.subtopics || []).filter(function (sub) { return items.some(function (it) { return it.subtopic === sub; }); });
     var newCount = items.filter(function (it) { return isNewItem(it, seen); }).length;
     return '<div class="card"><div class="card__head"><div class="grow stack stack--xs"><span class="card__title">' + esc(t.name) + '</span>' +
-      '<span class="small muted">' + plural(items.length, 'question') + (store.practiceCounts[t.id] ? ' · practiced ' + plural(store.practiceCounts[t.id], 'time') : '') + '</span></div>' + bandPill(m.band) + '</div>' +
+      '<span class="small muted">' + plural(items.length, 'question') + (store.practiceCounts[t.id] ? ', practiced ' + plural(store.practiceCounts[t.id], 'time') : '') + '</span></div>' + bandPill(m.band) + '</div>' +
       (reason ? '<p class="small">' + reason + '</p>' : '') +
       (isNewTopic(t, mm) ? '<span><span class="badge badge--new">' + 'New topic</span></span>' : newCount ? '<span><span class="badge badge--new">' + newCount + ' new</span></span>' : '') +
       (subs.length > 1 ? '<div class="filters" role="group" aria-label="Subtopics">' + subs.map(function (sub) { return '<button type="button" class="filter" data-action="practice-sub" data-topic="' + esc(t.id) + '" data-sub="' + esc(sub) + '">' + esc(sub) + '</button>'; }).join('') + '</div>' : '') +
-      '<div class="card__foot"><button type="button" class="btn btn--primary btn--sm" data-action="practice-topic" data-topic="' + esc(t.id) + '">' + icon('play', 'icon--sm') + 'Practice topic</button></div></div>';
+      '<div class="card__foot"><button type="button" class="btn btn--primary btn--sm" data-action="practice-topic" data-topic="' + esc(t.id) + '">' + icon('pencil-line', 'icon--sm') + 'Practice topic</button></div></div>';
   }
   function startPractice(tid, sub, onlyIds) {
     var flagged = latestFlags(), seen = attemptedIds();
@@ -745,15 +746,15 @@
     ui.prac = { tid: tid, sub: sub || null, queue: q.slice(0, n).map(function (it) { return { id: it.id, focus: !!fset[it.id], retry: false, state: null, answer: null }; }), idx: 0, requeued: false, counted: false, seed: 'p' + Date.now() };
     go('practice');
   }
-  function practiceTitle(P) { return esc(TOPIC[P.tid] ? TOPIC[P.tid].name : 'Practice') + (P.sub ? ' · ' + esc(P.sub) : ''); }
+  function practiceTitle(P) { return esc(TOPIC[P.tid] ? TOPIC[P.tid].name : 'Practice') + (P.sub ? ': ' + esc(P.sub) : ''); }
   VIEWS.practice = function () {
     var P = ui.prac; if (!P) return VIEWS.picker();
     var e = P.queue[P.idx], it = ITEM[e.id], done = P.queue.filter(function (x) { return x.state; }).length, p = pct(done, P.queue.length);
     // Focus layout: centered question column; the session panel docks to its left (drawer on small screens).
     // The status bar uses the same grid so it is exactly as wide as the question card.
     var h = '<div class="statusbar"><div class="page page--full"><div class="focus"><div class="focus__main statusbar__inner">' +
-      '<button type="button" class="btn btn--sm drawer-toggle" data-action="drawer" aria-controls="qnav-drawer" aria-expanded="false">' + icon('list', 'icon--sm') + 'Questions</button>' +
-      '<div class="grow statusbar__progress"><div class="progress__label"><span>Practice · ' + practiceTitle(P) + '</span><span class="num">' + done + '/' + P.queue.length + '</span></div><div class="progress" role="progressbar" aria-label="Practice progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + p + '" style="--pct: ' + p + '"></div></div>' +
+      '<button type="button" class="btn btn--sm drawer-toggle" data-action="drawer" aria-controls="qnav-drawer" aria-expanded="false">' + icon('layout-grid', 'icon--sm') + 'Questions</button>' +
+      '<div class="grow statusbar__progress"><div class="progress__label"><span>' + practiceTitle(P) + '</span><span class="num">' + done + '/' + P.queue.length + '</span></div><div class="progress" role="progressbar" aria-label="Practice progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + p + '" style="--pct: ' + p + '"></div></div>' +
       '<button type="button" class="btn btn--sm" data-action="practice-end">End session</button></div></div></div></div>';
     h += '<div class="page page--full"><div class="focus">';
     h += '<aside class="sidebar sidebar--drawer focus__side" id="qnav-drawer" data-open="false" aria-label="Session questions"><div class="sidebar__head"><span class="eyebrow">This session</span>' +
@@ -775,7 +776,7 @@
     } else {
       var sec = reveal(e.id), rs = revealStates(sec.answer, e.answer, it.options.length);
       h += optionsHTML(it, { disabled: true, states: rs.states, statuses: rs.statuses, seed: P.seed });
-      var v = e.state === 'correct' ? ['correct', 'check', 'Correct'] : e.state === 'incorrect' ? ['incorrect', 'x', 'Not quite'] : ['skipped', 'help', 'Skipped — here’s the answer'];
+      var v = e.state === 'correct' ? ['correct', 'check', 'Correct'] : e.state === 'incorrect' ? ['incorrect', 'x', 'Incorrect'] : ['skipped', 'help', 'Skipped. Here’s the answer.'];
       h += '<div class="feedback feedback--' + v[0] + '" role="status"><p class="feedback__verdict">' + icon(v[1]) + v[2] + '</p><p class="feedback__body">' + esc(sec.explanation) + '</p>' +
         '<blockquote class="excerpt">' + esc(sec.source.excerpt) + '</blockquote><div>' + itemCitation(e.id) + '</div></div>';
       h += '<div class="question__tools"><span class="small muted">' + (e.state !== 'correct' && !e.retry && !P.requeued ? 'You’ll see this one again at the end.' : '') + '</span><span class="push"></span>' +
@@ -828,8 +829,8 @@
     var missed = first.filter(function (x) { return x.state !== 'correct'; });
     var p = pct(right, first.length);
     var h = '<div class="page page--read stack stack--lg">';
-    h += pageHead('Practice · ' + practiceTitle(P), 'Session summary', '', BACK_BTN);
-    h += callout('neutral', 'info', 'Practice results — doesn’t affect mastery.', 'Take a mock exam to update your mastery.');
+    h += pageHead(practiceTitle(P), 'Session summary', '', BACK_BTN);
+    h += callout('neutral', 'info', 'Practice results don’t affect mastery.', 'Take a mock exam to update your mastery.');
     h += '<div class="stat-grid"><div class="stat"><span class="stat__label">First try</span><span class="stat__value">' + p + '<span class="stat__unit">%</span></span><span class="stat__foot">' + right + ' of ' + first.length + ' correct</span></div>' +
       '<div class="stat"><span class="stat__label">Second try</span><span class="stat__value">' + fixed + '<span class="stat__unit">/' + retries.length + '</span></span><span class="stat__foot">fixed on retry</span></div></div>';
     if (missed.length) {
@@ -841,8 +842,8 @@
     } else {
       h += callout('success', 'check', 'Everything correct on the first try', 'Nice work. Try a longer session or another topic.');
     }
-    h += '<div class="cluster">' + (missed.length ? '<button class="btn btn--primary" data-action="practice-missed">' + icon('history', 'icon--sm') + 'Practice missed items again</button>' : '') +
-      '<button class="btn" data-action="picker">' + icon('layers', 'icon--sm') + 'Back to topics</button><button class="btn" data-action="start-order">' + icon('target', 'icon--sm') + 'Take mock exam</button></div></div>';
+    h += '<div class="cluster">' + (missed.length ? '<button class="btn btn--primary" data-action="practice-missed">' + icon('rotate-ccw', 'icon--sm') + 'Practice missed items again</button>' : '') +
+      '<button class="btn" data-action="picker">' + icon('arrow-left', 'icon--sm') + 'Back to topics</button><button class="btn" data-action="start-order">' + icon('play', 'icon--sm') + 'Take mock exam</button></div></div>';
     return h;
   };
 
@@ -854,8 +855,8 @@
   }
   function openLabel(file, page) {
     var t = typeOf(file);
-    if (t === 'pptx') return 'Opens in PowerPoint — go to slide ' + page;
-    if (t === 'docx') return 'Opens in Word — go to section ' + page;
+    if (t === 'pptx') return 'Opens in PowerPoint. Go to slide ' + page + '.';
+    if (t === 'docx') return 'Opens in Word. Go to section ' + page + '.';
     return 'Open original file';
   }
   function highlight(text, ex) {
@@ -891,15 +892,15 @@
     h += '</ul></aside><div class="split__main viewer" id="viewer">';
     var feeds = (src.topics || []).map(function (tid) { return TOPIC[tid] ? TOPIC[tid].name : tid; });
     h += '<div class="viewer__head"><span class="file__icon" data-type="' + typeOf(file) + '">' + icon('file-' + typeOf(file), 'icon--lg') + '</span><div class="grow stack stack--xs"><h2 class="truncate">' + esc(file) + '</h2>' +
-      '<span class="small muted">' + (feeds.length ? 'Feeds: ' + esc(feeds.join(', ')) : '') + (src.pages ? ' · ' + src.pages + ' ' + (typeOf(file) === 'pptx' ? 'slides' : typeOf(file) === 'pdf' ? 'pages' : 'sections') : '') + '</span></div>' +
+      '<span class="small muted">' + (feeds.length ? 'Used by ' + esc(feeds.join(', ')) : '') + (src.pages ? (feeds.length ? ', ' : '') + src.pages + ' ' + (typeOf(file) === 'pptx' ? 'slides' : typeOf(file) === 'pdf' ? 'pages' : 'sections') : '') + '</span></div>' +
       '<a class="btn btn--sm" href="' + esc(sourceHref(file, page, p.excerpt)) + '" target="_blank" rel="noopener">' + icon('external', 'icon--sm') + esc(openLabel(file, page)) + '</a></div>';
     if (locked) {
-      h += callout('warning', 'alert', 'Page text is hidden during a mock exam', 'Submit or discard your in-progress mock exam to read the sources. You can still see which files feed which topics.');
+      h += callout('warning', 'eye-off', 'Page text is hidden during a mock exam', 'Submit or discard your in-progress mock exam to read the sources. You can still see which files feed which topics.');
     } else if (page == null || !pages()[file] || pages()[file][page] == null) {
       h += '<div class="empty"><span class="empty__title">This page isn’t embedded</span><span>Only cited pages (and one page either side) are stored in the exam file. Open the original file to read it.</span></div>';
     } else {
       var ai = avail.indexOf(page);
-      h += '<p class="eyebrow">' + locWord(typeOf(file)) + ' ' + page + (p.excerpt ? ' · cited passage highlighted' : '') + '</p>';
+      h += '<p class="eyebrow">' + locWord(typeOf(file)) + ' ' + page + '</p>';
       h += '<div class="viewer__page" tabindex="0">' + highlight(pages()[file][page], p.excerpt) + '</div>';
       h += '<div class="viewer__pager"><button class="btn btn--sm" data-action="src-page" data-file="' + esc(file) + '" data-page="' + (avail[ai - 1] || '') + '"' + (ai <= 0 ? ' disabled' : '') + '>' + icon('chevron-left', 'icon--sm') + 'Previous</button>' +
         '<span class="small muted num">' + (ai + 1) + ' of ' + avail.length + ' embedded</span>' +
@@ -963,12 +964,12 @@
     'discard-confirm': function () { store.inProgress = null; save(); closeDialog(); go('home'); toast('In-progress exam discarded.'); },
     picker: function () { go('picker'); },
     sources: function () { ui.back = null; go('sources', {}); },
-    'order-rec': function () { ui.order = recommendedOrder(masteryMap()); render(); },
-    'order-course': function () { ui.order = courseOrder(); render(); },
+    'order-rec': function () { glideReorder(function () { ui.order = recommendedOrder(masteryMap()); render(); }); },
+    'order-course': function () { glideReorder(function () { ui.order = courseOrder(); render(); }); },
     move: function (el) {
       var tid = el.getAttribute('data-topic'), d = +el.getAttribute('data-dir'), i = ui.order.indexOf(tid), j = i + d;
       if (j < 0 || j >= ui.order.length) return;
-      ui.order.splice(i, 1); ui.order.splice(j, 0, tid); render();
+      glideReorder(function () { ui.order.splice(i, 1); ui.order.splice(j, 0, tid); render(); });
       var b = $('[data-action="move"][data-topic="' + CSS.escape(tid) + '"][data-dir="' + d + '"]'); if (b && !b.disabled) b.focus();
     },
     'start-exam': function () { store.inProgress = buildRun(ui.order || courseOrder(), ui.shuffleWithin); save(); go('exam'); },
@@ -1060,39 +1061,105 @@
     }
   });
 
-  // Drag and drop for the section order list
-  var dragId = null;
-  app.addEventListener('dragstart', function (e) {
-    var li = e.target.closest && e.target.closest('.reorder__item'); if (!li) return;
-    dragId = li.getAttribute('data-topic'); li.setAttribute('data-dragging', 'true');
-    try { e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', dragId); } catch (x) { /* ignore */ }
+  // Section order: pointer drag. The card under the pointer becomes an empty slot, a small preview of the
+  // topic follows the system grabbing cursor, and the other cards glide aside (transforms only) to show where it will land.
+  // Mouse can grab anywhere on a card; touch only from the grip handle, so the page still scrolls.
+  var drag = null;
+  function reducedMotion() { return !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches); }
+  function cssVar(n) { return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
+  app.addEventListener('pointerdown', function (e) {
+    if (e.button !== 0 || drag) return;
+    var li = e.target.closest && e.target.closest('.reorder__item');
+    if (!li || e.target.closest('button, a, input, label')) return;
+    if (e.pointerType !== 'mouse' && !e.target.closest('.reorder__handle')) return;
+    if (e.pointerType === 'mouse') e.preventDefault();  // no text selection while dragging
+    drag = { li: li, id: li.getAttribute('data-topic'), pid: e.pointerId, type: e.pointerType, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, on: false, raf: 0 };
   });
-  // Drop slot = gap between cards (0 = above the first, n = below the last), taken from the pointer's
-  // position over the whole list, so the gaps between cards are valid drop zones too. Both cards that
-  // border the slot light up: the one above on its bottom edge, the one below on its top edge.
-  var dropSlot = null;
-  app.addEventListener('dragover', function (e) {
-    var list = e.target.closest && e.target.closest('.reorder'); if (!list || !dragId) return;
-    e.preventDefault();
-    var items = $$('.reorder__item'), from = ui.order.indexOf(dragId), slot = 0;
-    items.forEach(function (x) { var r = x.getBoundingClientRect(); if (e.clientY > r.top + r.height / 2) slot++; });
-    dropSlot = (slot === from || slot === from + 1) ? null : slot;  // dropping next to itself changes nothing
-    items.forEach(function (x, i) {
-      var pos = dropSlot === null ? null : i === dropSlot - 1 ? 'after' : i === dropSlot ? 'before' : null;
-      if (pos) x.setAttribute('data-drop', pos); else x.removeAttribute('data-drop');
+  function startDrag() {
+    var items = $$('.reorder__item'), sy = window.scrollY;
+    drag.items = items; drag.from = drag.to = items.indexOf(drag.li);
+    drag.tops = items.map(function (x) { return x.getBoundingClientRect().top + sy; });
+    drag.hs = items.map(function (x) { return x.getBoundingClientRect().height; });
+    drag.gap = items.length > 1 ? drag.tops[1] - drag.tops[0] - drag.hs[0] : 0;
+    var g = document.createElement('div');
+    g.className = 'reorder-ghost'; g.setAttribute('aria-hidden', 'true');
+    g.innerHTML = '<div class="reorder-ghost__card"><span class="reorder-ghost__index"></span><span class="reorder-ghost__name">' + esc(TOPIC[drag.id].name) + '</span>' +
+      '<span class="reorder-ghost__meta">' + plural(TOPIC[drag.id].exam_quota, 'item') + '</span></div>';
+    document.body.appendChild(g); drag.ghost = g; drag.on = true;
+    drag.li.parentNode.setAttribute('data-sorting', 'true');
+    drag.li.setAttribute('data-dragging', 'true');
+    document.documentElement.setAttribute('data-dragging', drag.type === 'mouse' ? 'mouse' : 'touch');
+    numberItems(); placeGhost();
+    if (!reducedMotion()) g.firstChild.animate([{ opacity: 0, transform: 'scale(0.96)' }, { opacity: 1, transform: 'scale(1)' }], { duration: 150, easing: cssVar('--ease-out-strong') });
+  }
+  function placeGhost() { drag.ghost.style.transform = 'translate3d(' + drag.x + 'px,' + drag.y + 'px,0)'; }
+  function numberItems() {  // live numbers while sorting: the counter would still show the old DOM order
+    var order = drag.items.map(function (x, i) { return i; }).filter(function (i) { return i !== drag.from; });
+    order.splice(drag.to, 0, drag.from);
+    order.forEach(function (i, pos) { drag.items[i].querySelector('.reorder__index').setAttribute('data-n', pos + 1); });
+    drag.ghost.querySelector('.reorder-ghost__index').textContent = drag.to + 1;
+  }
+  function layoutSlots() {
+    var f = drag.from, t = drag.to, step = drag.hs[f] + drag.gap, own = 0;
+    drag.items.forEach(function (x, i) {
+      if (i === f) return;
+      var dy = (f < i && i <= t) ? -step : (t <= i && i < f) ? step : 0;
+      if (dy) own += (dy < 0 ? 1 : -1) * (drag.hs[i] + drag.gap);
+      x.style.transform = dy ? 'translateY(' + dy + 'px)' : '';
     });
+    drag.li.style.transform = own ? 'translateY(' + own + 'px)' : ''; drag.own = own;
+  }
+  function dragFrame() {
+    drag.raf = 0; placeGhost();
+    var edge = 56, vh = window.innerHeight, dy = drag.y < edge ? drag.y - edge : drag.y > vh - edge ? drag.y - (vh - edge) : 0;
+    if (dy) { window.scrollBy(0, dy / 4); drag.raf = requestAnimationFrame(dragFrame); }  // keep scrolling while held at an edge
+    var py = drag.y + window.scrollY, to = 0;
+    drag.items.forEach(function (x, i) { if (i !== drag.from && drag.tops[i] + drag.hs[i] / 2 < py) to++; });
+    if (to !== drag.to) { drag.to = to; layoutSlots(); numberItems(); }
+  }
+  window.addEventListener('pointermove', function (e) {
+    if (!drag || e.pointerId !== drag.pid) return;
+    drag.x = e.clientX; drag.y = e.clientY;
+    if (!drag.on) { if (Math.abs(drag.x - drag.x0) + Math.abs(drag.y - drag.y0) < 5) return; startDrag(); }
+    if (!drag.raf) drag.raf = requestAnimationFrame(dragFrame);
   });
-  app.addEventListener('drop', function (e) {
-    var list = e.target.closest && e.target.closest('.reorder'); if (!list || !dragId) return;
-    e.preventDefault();
-    if (dropSlot !== null) {
-      var from = ui.order.indexOf(dragId);
-      ui.order.splice(from, 1);
-      ui.order.splice(dropSlot > from ? dropSlot - 1 : dropSlot, 0, dragId);
-    }
-    dragId = dropSlot = null; render();
-  });
-  app.addEventListener('dragend', function () { dragId = dropSlot = null; $$('.reorder__item').forEach(function (x) { x.removeAttribute('data-drop'); x.removeAttribute('data-dragging'); }); });
+  function endDrag(commit) {
+    var d = drag; drag = null;
+    if (!d || !d.on) return;
+    cancelAnimationFrame(d.raf);
+    if (!commit) { d.to = d.from; d.items.forEach(function (x) { x.style.transform = ''; }); }
+    // where the slot ends up once its glide finishes (reading the rect mid-transition would land short)
+    var list = d.li.parentNode, r = { left: d.li.getBoundingClientRect().left, top: d.tops[d.from] + (commit ? d.own || 0 : 0) - window.scrollY };
+    var card = d.ghost.firstChild, cr = card.getBoundingClientRect();
+    var done = function () {
+      d.ghost.remove(); document.documentElement.removeAttribute('data-dragging');
+      if (commit && d.to !== d.from) { ui.order.splice(d.from, 1); ui.order.splice(d.to, 0, d.id); render(); return; }
+      list.removeAttribute('data-sorting'); d.li.removeAttribute('data-dragging');
+      d.items.forEach(function (x) { x.style.transform = ''; x.querySelector('.reorder__index').removeAttribute('data-n'); });
+    };
+    d.li.removeAttribute('data-dragging');  // the slot fills back in while the preview settles into it
+    if (reducedMotion()) { done(); return; }
+    var anim = d.ghost.animate([
+      { transform: 'translate3d(' + d.x + 'px,' + d.y + 'px,0)', opacity: 1 },
+      { transform: 'translate3d(' + (d.x + r.left - cr.left) + 'px,' + (d.y + r.top - cr.top) + 'px,0)', opacity: 0 }
+    ], { duration: 200, easing: cssVar('--ease-out-strong'), fill: 'forwards' });
+    anim.onfinish = done; anim.oncancel = done;
+  }
+  window.addEventListener('pointerup', function (e) { if (drag && e.pointerId === drag.pid) { if (drag.on) endDrag(true); else drag = null; } });
+  window.addEventListener('pointercancel', function (e) { if (drag && e.pointerId === drag.pid) endDrag(false); });
+  doc.addEventListener('keydown', function (e) { if (drag && drag.on && e.key === 'Escape') { e.preventDefault(); endDrag(false); } }, true);
+
+  // Up / Down buttons and the two order presets: cards glide from their old place to the new one (FLIP)
+  function glideReorder(mutate) {
+    var before = {};
+    $$('.reorder__item').forEach(function (x) { before[x.getAttribute('data-topic')] = x.getBoundingClientRect().top; });
+    mutate();
+    if (reducedMotion()) return;
+    $$('.reorder__item').forEach(function (x) {
+      var dy = before[x.getAttribute('data-topic')] - x.getBoundingClientRect().top;
+      if (dy) x.animate([{ transform: 'translateY(' + dy + 'px)' }, { transform: 'none' }], { duration: 200, easing: cssVar('--ease-move') });
+    });
+  }
 
   // Timer (counts only while the exam view is visible)
   var tick = 0;

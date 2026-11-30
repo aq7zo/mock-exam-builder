@@ -1293,6 +1293,5 @@
    "3": "Concurrency vs. parallelism\nA concurrent system supports more than one task by allowing all the tasks to make progress.\nA parallel system can perform more than one task simultaneously.\nIt is possible to have concurrency without parallelism: on a single-core system, tasks are interleaved over time.\n\nAmdahl's Law\nspeedup ≤ 1 / (S + (1 − S) / N), where S is the serial portion of the application and N is the number of processing cores.\nExample: an application that is 25 percent serial gets a speedup of at most 1.6 times when moving from one to two cores.\nAs N approaches infinity, the speedup converges to 1 / S.",
    "4": "Multithreading models\nUser threads are managed above the kernel without kernel support; kernel threads are supported and managed directly by the operating system.\n• Many-to-one — many user threads map to one kernel thread. If one thread makes a blocking system call, the entire process blocks, and threads cannot run in parallel on multicore systems.\n• One-to-one — each user thread maps to a kernel thread. It provides more concurrency, but creating a user thread requires creating the corresponding kernel thread.\n• Many-to-many — many user threads are multiplexed onto a smaller or equal number of kernel threads."
   }
- },
- "footer": "Sample exam for the Mock Exam Builder design reference · CSOPESY Mock Midterms Exam · version 2 · built only from the files in sources/"
+ }
 }

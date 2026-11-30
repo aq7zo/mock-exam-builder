@@ -22,6 +22,9 @@ SOFTWARE.
 
 ---
 
-Fonts in design-system/fonts/ (Bebas Neue, Inter) are licensed separately
-under the SIL Open Font License 1.1; see OFL-BebasNeue.txt and OFL-Inter.txt
-in that folder.
+The font in design-system/fonts/ (Cal Sans Text UI, by Mark Davis for Cal.com)
+is licensed separately under the SIL Open Font License 1.1; see
+OFL-CalSansUI.txt in that folder.
+
+Icon shapes in templates/base.html are from Lucide (https://lucide.dev),
+licensed under the ISC License, copyright (c) Lucide Contributors.

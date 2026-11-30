@@ -47,8 +47,7 @@ INPUT FORMAT (exam.json)
     "changelog": [{"version": 1, "date": "2026-09-25", "summary": "First build."}]
   },
   "items": [ { item schema from SKILL.md } ],
-  "source_pages": { "L02-Processes.pdf": { "1": "page text…", "2": "…" } },
-  "footer": "optional footer text"
+  "source_pages": { "L02-Processes.pdf": { "1": "page text…", "2": "…" } }
 }
 
 source_pages may contain every page; build.py keeps only cited pages ± --context.
@@ -322,7 +321,6 @@ def shell_of(doc):
     for pat, rep in ((r'<html lang="[^"]*">', '<html lang="">'), (r"<title>.*?</title>", "<title></title>"),
                      (r'(<meta name="description" content=")[^"]*', r"\1"), (r"<style>\n.*?\n</style>", "<style></style>"),
                      (r'(<span class="topbar__title">).*?(</span>)', r"\1\2"), (r'(<div id="app">).*?(\s*</div>\s*</main>)', r"\1\2"),
-                     (r'(<footer class="footer"[^>]*>).*?(</footer>)', r"\1\2"),
                      (r'(<script id="(?:exam-manifest|exam-bank|source-pages)")[^>]*>.*?</script>', r"\1></script>"),
                      (r"<script>\n.*?\n</script>", "<script></script>")):
         doc = re.sub(pat, rep, doc, flags=re.S)
@@ -348,8 +346,11 @@ def check_ui(path):
     return report
 
 
-def fill_existing(doc, manifest, key, data, foot):
-    """Swap only the content (manifest, bank, page text, title, default footer) into an existing exam file,
+FOOTER = '<footer class="footer">Built by <a href="https://github.com/aq7zo/mock-exam-builder" target="_blank" rel="noopener">Mock Exam Builder</a></footer>'  # the same line as templates/base.html
+
+
+def fill_existing(doc, manifest, key, data):
+    """Swap only the content (manifest, bank, page text, title) into an existing exam file,
     keeping its own styles, runtime and page shell exactly as they are."""
     def swap(pattern, new, required=True):
         nonlocal doc
@@ -362,12 +363,12 @@ def fill_existing(doc, manifest, key, data, foot):
     title = html.escape(manifest["title"])
     swap(r"<title>.*?</title>", f"<title>{title}</title>", False)
     swap(r'<span class="topbar__title">.*?</span>', f'<span class="topbar__title">{title}</span>', False)
-    # Refresh the footer only if it is still the generated one; a customised footer is the project's own.
-    swap(r'<footer class="footer">[^<]*· version \d+ · generated [^<]*</footer>', f'<footer class="footer">{html.escape(foot)}</footer>', False)
+    # An old generated footer (title, version, date) becomes the current credit line; a customised footer is the project's own.
+    swap(r'<footer class="footer">[^<]*(?:· version \d+ · generated|, version \d+\. Generated) [^<]*</footer>', FOOTER, False)
     return doc
 
 
-def build(content, key=None, context=1, footer=None, into=None):
+def build(content, key=None, context=1, into=None):
     """Build a fresh exam from the skill's templates, or, with `into` (an existing exam's HTML),
     refill that file's content and keep its UI untouched."""
     manifest = json.loads(json.dumps(content["manifest"]))
@@ -384,11 +385,9 @@ def build(content, key=None, context=1, footer=None, into=None):
     pages_used = trim_pages(pages, items, context)
 
     manifest_json = json.dumps(manifest, ensure_ascii=False, indent=1).replace("</", "<\\/")
-    foot = footer if footer is not None else content.get(
-        "footer", f"{manifest['title']} · version {manifest['version']} · generated {manifest['generated']} · built only from the files in sources/")
     data = {"manifest": manifest_json, "bank": wrap(encode({"items": bank}, key)), "source_pages": wrap(encode(pages_used, key))}
     if into is not None:
-        return fill_existing(into, manifest, key, data, foot), manifest
+        return fill_existing(into, manifest, key, data), manifest
 
     styles, script = skill_ui()
     if "</script" in script.lower():
@@ -404,7 +403,6 @@ def build(content, key=None, context=1, footer=None, into=None):
         "class_code": html.escape(manifest["class_code"]),
         "styles": styles,
         "content": loading,
-        "footer": html.escape(foot),
         "manifest": data["manifest"],
         "bank": data["bank"],
         "bank_key": key,
@@ -432,8 +430,9 @@ def check_output(doc, items, project_ui=False):
         problems.append("external <script src> found")
     if re.search(r"@import|url\(\s*['\"]?https?:", doc, re.I):
         problems.append("external CSS import/url found")
-    if re.search(r"(src|href)=[\"']https?://", doc, re.I):
-        problems.append("external src/href found")
+    # Anything that would load from the network breaks offline use; a plain <a href> link (the footer credit) only navigates.
+    if re.search(r"src=[\"']https?://|<link[^>]+href=[\"']https?://", doc, re.I):
+        problems.append("external src/link href found")
     bad_styles = [m for m in re.findall(r'style="([^"]*)"', doc) if not re.fullmatch(r"--pct: [^;\"]+", m)]
     bad_styles += [m for m in re.findall(r"style=\\?\"([^\"]*)", doc) if m and not m.startswith("--pct")]
     if bad_styles:

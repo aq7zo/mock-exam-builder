@@ -177,6 +177,8 @@ def main():
         pg.click("[data-action=submit-confirm]")
         pg.wait_for_selector(".score-hero")
         shot("06-results-mixed")
+        pg.evaluate("window.scrollTo(0, 0)")
+        shot("06b-results-top", full=False)  # one screen, for the README
         check(msq_ids <= msq_seen, f"every multi-select item answered in a mock exam ({len(msq_seen & msq_ids)}/{len(msq_ids)})")
         order = pg.evaluate("window.__mockExam.recommendedOrder()")
         mm = pg.evaluate("window.__mockExam.mastery()")

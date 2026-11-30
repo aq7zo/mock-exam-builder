@@ -21,17 +21,16 @@
    Direction
    Calm, focused and academic. Quiet paper-white page, one ink-blue accent
    for actions and "current", reserved semantic colors for correct /
-   incorrect / flagged, and a validated five-step mastery palette (Mastered
-   ★ · Solid ✓ · Needs review ! · Weak ✕ · Not attempted –) that always
-   shows glyph + label. Bebas Neue for display headings (h1, h2, top-bar
-   title, score) and Inter for all other text, both embedded from
-   `design-system/fonts/` by `build.py` so the file still works offline (~80 KB); a
+   incorrect / flagged, and a validated five-step mastery palette (Mastered,
+   Solid, Needs review, Weak, Not attempted) shown as coloured text labels. Cal Sans Text UI for all interface text and
+   headings (sentence case, hierarchy by size and weight), embedded from
+   `design-system/fonts/` by `build.py` so the file still works offline (~30 KB);
    Arial as the reading face in the source viewer and excerpts, 4px spacing grid, light theme by
    default, dark only via the toggle.
 
    Rules (settled; don't reintroduce)
-   - One signal per state. Bands and answer status are coloured glyph +
-     text, not pills; no row tints, no coloured left stripes. The only
+   - One signal per state. Bands are coloured text labels (the word carries
+     the meaning; no ★ ✓ ! ✕ glyphs); answer status is icon + text, not pills; no row tints, no coloured left stripes. The only
      capsule is the New badge.
    - Citations are inline link-style buttons, not pills. Filters are ghost
      text buttons divided by `|`; the active one gets full ink on
@@ -41,6 +40,11 @@
    - No decorative icons: no sparkle, no icon tiles on entry cards. Accent
      blue is for primary actions, progress, links and "current" only; info
      notes such as "New in version N" are neutral.
+   - No middle dot (·) separators and no em dashes in UI text. Join facts
+     with words, commas or full stops, or set them apart with spacing.
+   - Flat surfaces: static cards have a border, no shadow; shadows are only
+     for things that float (dialog, drawer, toast). Small radii (3–8px).
+   - No numbered bubbles: plan steps and section order use plain numerals.
    - Empty states name the cause and the way out (e.g. "No flagged
      questions in this attempt" + Show all).
    ========================================================================== */
@@ -62,10 +66,10 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-h1, h2, h3, h4 { margin: 0; line-height: var(--lh-tight); letter-spacing: var(--tracking-tight); }
-h1, h2 { font-family: var(--font-display); font-weight: var(--fw-regular); letter-spacing: var(--tracking-display); line-height: var(--lh-none); }
-h1 { font-size: var(--fs-2xl); }  /* Bebas caps read a step smaller than Inter; display sizes go up one step */
-h2 { font-size: var(--fs-xl); }
+h1, h2, h3, h4 { margin: 0; line-height: var(--lh-tight); }
+h1, h2 { font-weight: var(--fw-semibold); }
+h1 { font-size: var(--fs-xl); }
+h2 { font-size: var(--fs-lg); }
 h3 { font-size: var(--fs-md); font-weight: var(--fw-semibold); }
 h4 { font-size: var(--fs-base); font-weight: var(--fw-semibold); }
 p { margin: 0; }
@@ -179,12 +183,12 @@ a:hover { color: var(--c-accent-strong); }
   color: var(--c-ink); text-decoration: none; font-weight: var(--fw-semibold);
 }
 .topbar__brand:hover { color: var(--c-ink); }
-.topbar__title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--font-display); font-size: var(--fs-xl); font-weight: var(--fw-regular); letter-spacing: var(--tracking-display); line-height: var(--lh-none); padding-top: var(--sp-px); }
+.topbar__title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--fs-base); font-weight: var(--fw-semibold); line-height: var(--lh-tight); }
 .topbar__actions { margin-inline-start: auto; display: flex; align-items: center; gap: var(--sp-1); flex: none; }
 
 @media (min-width: 48rem) {
   .topbar__inner { padding-inline: var(--gutter-wide); }
-  .topbar__title { font-size: var(--fs-2xl); }
+  .topbar__title { font-size: var(--fs-md); }
 }
 
 /* Sticky exam/practice status bar under the top bar */
@@ -236,13 +240,12 @@ a:hover { color: var(--c-accent-strong); }
   display: flex; flex-direction: column; gap: var(--sp-3);
   padding: var(--sp-5); background: var(--c-surface);
   border: var(--bw-1) solid var(--c-border); border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-1); min-width: 0;
+  min-width: 0;
 }
 .card--flush { padding: 0; gap: 0; overflow: hidden; }
-.card--inset { background: var(--c-surface-2); box-shadow: none; }
-.card--interactive { cursor: pointer; transition: border-color var(--dur-fast) var(--ease), box-shadow var(--dur-fast) var(--ease); text-align: start; }
-.card--interactive:hover { border-color: var(--c-border-strong); box-shadow: var(--shadow-2); }
-.card--accent, .card--accent.card--interactive:hover { border-color: var(--c-accent); }
+.card--inset { background: var(--c-surface-2); }
+.card--interactive { cursor: pointer; transition: border-color var(--dur-fast) var(--ease), background-color var(--dur-fast) var(--ease); text-align: start; }
+.card--interactive:hover { border-color: var(--c-border-strong); background: var(--c-surface-2); }
 
 .card__head { display: flex; align-items: flex-start; gap: var(--sp-3); }
 .card__title { font-size: var(--fs-md); font-weight: var(--fw-semibold); line-height: var(--lh-snug); }
@@ -251,8 +254,11 @@ a:hover { color: var(--c-accent-strong); }
 .card__section { padding: var(--sp-4) var(--sp-5); }
 .card__section + .card__section { border-top: var(--bw-1) solid var(--c-border); }
 
-/* Entry cards on the home screen */
-.entry { gap: var(--sp-2); }
+/* Home: the mock exam leads with a real button; practice and sources sit beside it, quieter */
+.entry { gap: var(--sp-1); padding: var(--sp-4) var(--sp-5); }
+.home-start { display: grid; gap: var(--sp-4); grid-template-columns: minmax(0, 1fr); }
+.home-start__main { justify-content: center; gap: var(--sp-5); padding: var(--sp-6); }
+@media (min-width: 48rem) { .home-start { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); } }
 
 /* 6 ─ Badges & mastery bands ───────────────────────────────────────────── */
 .badge {
@@ -272,7 +278,6 @@ a:hover { color: var(--c-accent-strong); }
   font-size: var(--fs-xs); font-weight: var(--fw-semibold); line-height: var(--lh-base); white-space: nowrap;
   color: var(--c-band-none-ink);
 }
-.band__dot { font-size: var(--fs-2xs); font-weight: var(--fw-bold); line-height: var(--lh-none); }
 .band[data-band="mastered"] { color: var(--c-band-mastered-ink); }
 .band[data-band="solid"] { color: var(--c-band-solid-ink); }
 .band[data-band="review"] { color: var(--c-band-review-ink); }
@@ -285,20 +290,14 @@ a:hover { color: var(--c-accent-strong); }
 .trend--down { color: var(--c-incorrect); }
 .trend--flat { color: var(--c-ink-3); }
 
-.tag { font-size: var(--fs-xs); color: var(--c-ink-3); white-space: nowrap; }
-.tag + .tag::before { content: "·"; margin-inline-end: var(--sp-2); }
 
 /* 7 ─ Stat tiles ───────────────────────────────────────────────────────── */
 .stat-grid { display: grid; gap: var(--sp-3); grid-template-columns: repeat(2, minmax(0, 1fr)); }
 @media (min-width: 64rem) { .stat-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 
-.stat {
-  display: flex; flex-direction: column; gap: var(--sp-1); min-width: 0;
-  padding: var(--sp-4); background: var(--c-surface);
-  border: var(--bw-1) solid var(--c-border); border-radius: var(--radius-lg);
-}
+.stat { display: flex; flex-direction: column; gap: var(--sp-1); min-width: 0; }
 .stat__label { font-size: var(--fs-xs); color: var(--c-ink-3); font-weight: var(--fw-medium); }
-.stat__value { font-size: var(--fs-2xl); font-weight: var(--fw-bold); line-height: var(--lh-tight); font-variant-numeric: tabular-nums; letter-spacing: var(--tracking-tight); }
+.stat__value { font-size: var(--fs-2xl); font-weight: var(--fw-bold); line-height: var(--lh-tight); font-variant-numeric: tabular-nums; }
 .stat__unit { font-size: var(--fs-md); font-weight: var(--fw-semibold); color: var(--c-ink-3); margin-inline-start: var(--sp-px); }
 .stat__foot { font-size: var(--fs-xs); color: var(--c-ink-3); }
 
@@ -306,9 +305,9 @@ a:hover { color: var(--c-accent-strong); }
 .score-hero {
   display: grid; gap: var(--sp-5); grid-template-columns: 1fr; align-items: center;
   padding: var(--sp-6); background: var(--c-surface); border: var(--bw-1) solid var(--c-border);
-  border-radius: var(--radius-lg); box-shadow: var(--shadow-1);
+  border-radius: var(--radius-lg);
 }
-.score-hero__value { font-family: var(--font-display); font-size: var(--fs-hero); font-weight: var(--fw-regular); line-height: var(--lh-none); letter-spacing: var(--tracking-display); }
+.score-hero__value { font-size: var(--fs-hero); font-weight: var(--fw-semibold); line-height: var(--lh-none); font-variant-numeric: tabular-nums; }
 .score-hero > .stack:first-child { justify-self: start; align-items: center; }  /* band centred under the score */
 .score-hero .band { align-self: center; }
 .score-hero__caption { color: var(--c-ink-2); font-size: var(--fs-sm); }
@@ -364,7 +363,7 @@ a:hover { color: var(--c-accent-strong); }
 .question {
   display: flex; flex-direction: column; gap: var(--sp-4);
   padding: var(--sp-5); background: var(--c-surface);
-  border: var(--bw-1) solid var(--c-border); border-radius: var(--radius-lg); box-shadow: var(--shadow-1);
+  border: var(--bw-1) solid var(--c-border); border-radius: var(--radius-lg);
   scroll-margin-top: calc(var(--h-topbar) + var(--sp-10) + var(--sp-8));
 }
 .question__meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-1) var(--sp-2); }
@@ -560,21 +559,36 @@ a:hover { color: var(--c-accent-strong); }
   grid-template-areas: "handle index name moves" "handle index meta moves";
   padding: var(--sp-3) var(--sp-3) var(--sp-3) var(--sp-2);
   background: var(--c-surface); border: var(--bw-1) solid var(--c-border); border-radius: var(--radius-md);
-  box-shadow: var(--shadow-1);
 }
-.reorder__handle { grid-area: handle; color: var(--c-ink-3); cursor: grab; display: grid; place-items: center; width: var(--sp-6); height: var(--h-touch); }
+.reorder__handle { grid-area: handle; color: var(--c-ink-3); cursor: grab; display: grid; place-items: center; width: var(--sp-6); height: var(--h-touch); touch-action: none; }
+@media (hover: hover) and (pointer: fine) { .reorder__item { cursor: grab; } .reorder__moves { cursor: default; } }
 .reorder__index::before { content: counter(section); }
 .reorder__index {
-  grid-area: index; width: var(--size-key); height: var(--size-key); border-radius: var(--radius-pill);
-  display: grid; place-items: center; background: var(--c-surface-2);
-  font-size: var(--fs-xs); font-weight: var(--fw-bold); color: var(--c-ink-2);
+  grid-area: index; min-width: var(--sp-5); text-align: end;
+  font-size: var(--fs-sm); font-weight: var(--fw-semibold); color: var(--c-ink-3); font-variant-numeric: tabular-nums;
 }
 .reorder__name { grid-area: name; font-weight: var(--fw-semibold); min-width: 0; }
 .reorder__meta { grid-area: meta; display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-1) var(--sp-2); font-size: var(--fs-xs); color: var(--c-ink-3); }
 .reorder__moves { grid-area: moves; display: flex; flex-direction: column; gap: var(--sp-1); }
-.reorder__item[data-dragging="true"] { opacity: var(--opacity-disabled); border-style: dashed; }
-.reorder__item[data-drop="before"] { box-shadow: 0 calc(-1 * var(--bw-3)) 0 0 var(--c-accent); }
-.reorder__item[data-drop="after"] { box-shadow: 0 var(--bw-3) 0 0 var(--c-accent); }
+/* While sorting: cards glide aside, the picked-up card stays behind as an empty slot */
+.reorder[data-sorting] .reorder__item { transition: transform var(--dur-base) var(--ease-move), background-color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease); }
+.reorder[data-sorting] .reorder__index[data-n]::before { content: attr(data-n); }
+.reorder__item > * { transition: opacity var(--dur-fast) var(--ease); }
+.reorder__item[data-dragging="true"] { background: var(--c-surface-2); border-style: dashed; border-color: var(--c-border-strong); }
+.reorder__item[data-dragging="true"] > * { opacity: 0; }
+:root[data-dragging], :root[data-dragging] * { cursor: grabbing !important; user-select: none; -webkit-user-select: none; }
+
+/* The held card: a compact preview of the topic, held at the pointer by the system grabbing cursor */
+.reorder-ghost { position: fixed; left: 0; top: 0; z-index: var(--z-drag); pointer-events: none; will-change: transform; }
+.reorder-ghost__card {
+  position: absolute; left: calc(-1 * var(--sp-5)); top: calc(-1 * var(--sp-2));
+  display: flex; align-items: baseline; gap: var(--sp-3); width: max-content; max-width: min(22rem, 80vw);
+  padding: var(--sp-3) var(--sp-4);
+  background: var(--c-surface); border: var(--bw-1) solid var(--c-border-strong); border-radius: var(--radius-md); box-shadow: var(--shadow-3);
+}
+.reorder-ghost__index { color: var(--c-ink-3); font-size: var(--fs-sm); font-weight: var(--fw-semibold); font-variant-numeric: tabular-nums; }
+.reorder-ghost__name { font-weight: var(--fw-semibold); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.reorder-ghost__meta { color: var(--c-ink-3); font-size: var(--fs-xs); white-space: nowrap; }
 @media (min-width: 48rem) {
   .reorder__item { grid-template-columns: auto auto minmax(0, 1fr) auto auto; grid-template-areas: "handle index name meta moves"; }
   .reorder__moves { flex-direction: row; }
@@ -627,11 +641,10 @@ a:hover { color: var(--c-accent-strong); }
 .plan { list-style: none; display: flex; flex-direction: column; gap: var(--sp-3); counter-reset: plan; }
 .plan__item { counter-increment: plan; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--sp-3); align-items: start; }
 .plan__item::before {
-  content: counter(plan); width: var(--size-key); height: var(--size-key); border-radius: var(--radius-pill);
-  display: grid; place-items: center; background: var(--c-ink); color: var(--c-surface);
-  font-size: var(--fs-xs); font-weight: var(--fw-bold);
+  content: counter(plan) "."; min-width: var(--sp-4); text-align: end;
+  font-size: var(--fs-sm); font-weight: var(--fw-semibold); color: var(--c-ink-3); font-variant-numeric: tabular-nums;
 }
-.plan__body { display: flex; flex-direction: column; gap: var(--sp-1); font-size: var(--fs-sm); padding-top: var(--sp-1); }
+.plan__body { display: flex; flex-direction: column; gap: var(--sp-1); font-size: var(--fs-sm); }
 
 .concept-list { list-style: none; display: flex; flex-direction: column; gap: var(--sp-2); }
 .concept { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-1) var(--sp-2); font-size: var(--fs-sm); }
@@ -658,11 +671,10 @@ a:hover { color: var(--c-accent-strong); }
 
 .viewer { display: flex; flex-direction: column; gap: var(--sp-4); }
 .viewer__head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2) var(--sp-3); }
-/* File names keep their real case: Inter, not the all-caps display face */
-.viewer__head h2 { font-family: var(--font-sans); font-size: var(--fs-lg); font-weight: var(--fw-semibold); letter-spacing: var(--tracking-tight); line-height: var(--lh-tight); }
+.viewer__head h2 { font-size: var(--fs-lg); }
 .viewer__page {
   padding: var(--sp-6); background: var(--c-surface); border: var(--bw-1) solid var(--c-border);
-  border-radius: var(--radius-lg); box-shadow: var(--shadow-1);
+  border-radius: var(--radius-lg);
   font-family: var(--font-read); font-size: var(--fs-base); line-height: var(--lh-read);
   white-space: pre-wrap; overflow-wrap: anywhere;
 }
@@ -707,7 +719,19 @@ a:hover { color: var(--c-accent-strong); }
 .field { display: flex; flex-direction: column; gap: var(--sp-1); }
 .field__label { font-size: var(--fs-xs); font-weight: var(--fw-semibold); color: var(--c-ink-2); }
 .check { display: inline-flex; align-items: center; gap: var(--sp-2); font-size: var(--fs-sm); cursor: pointer; min-height: var(--h-control-sm); }
-.check input { width: var(--size-icon); height: var(--size-icon); accent-color: var(--c-accent); margin: 0; }
+/* Checkbox: the native input stays for keyboard and screen readers; .check__box draws it so the tick can be smaller than the box */
+.check { position: relative; }
+.check input { position: absolute; opacity: 0; width: var(--size-check); height: var(--size-check); margin: 0; cursor: pointer; }
+.check__box {
+  flex: none; display: grid; place-items: center; width: var(--size-check); height: var(--size-check);
+  border: var(--bw-2) solid var(--c-border-strong); border-radius: var(--radius-xs); background: var(--c-surface); color: var(--c-ink-inverse);
+  transition: background-color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease);
+}
+.check__box .icon { width: var(--size-check-tick); height: var(--size-check-tick); stroke-width: 3; opacity: 0; }
+.check:hover .check__box { border-color: var(--c-ink-3); }
+.check input:checked + .check__box { background: var(--c-accent); border-color: var(--c-accent); }
+.check input:checked + .check__box .icon { opacity: 1; }
+.check input:focus-visible + .check__box { box-shadow: var(--focus-ring); }
 .select, .input {
   min-height: var(--h-control); padding: var(--sp-2) var(--sp-3);
   border: var(--bw-1) solid var(--c-border-strong); border-radius: var(--radius-md);
@@ -731,6 +755,16 @@ a:hover { color: var(--c-accent-strong); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: 0ms !important; animation-duration: 0ms !important; scroll-behavior: auto !important; }
 }
+
+/* 22b ─ Tracking ──────────────────────────────────────────────────────── */
+/* One tracking value per size group (see tokens.css). Kept after every component rule so it wins. */
+body { font-weight: var(--fw-regular); letter-spacing: var(--tracking-body); }
+.badge, .band, .btn--sm, .chip, .chip-legend, .citation, .eyebrow, .field__label, .file__count, .filter, .footer,
+.kbd, .kbd-hints, .option__key, .option__status, .progress__label, .qnav__count, .reorder__meta, .row__meta,
+.segmented__caption, .segmented__label, .stat__foot, .stat__label, .table thead th, .trend, .xsmall { letter-spacing: var(--tracking-small); }
+.card__title, .lead, .question__stem, .stat__value, .viewer__head h2, h3 { letter-spacing: var(--tracking-large); }
+h1, h2, .topbar__title, .score-hero__value { letter-spacing: var(--tracking-display); }
+.excerpt, .viewer__page { letter-spacing: normal; }  /* the Arial reading face keeps its own spacing */
 
 /* 23 ─ Print (results & answer review → Save as PDF) ───────────────────── */
 @media print {

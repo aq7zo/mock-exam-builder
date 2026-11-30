@@ -22,7 +22,7 @@ mock-exam-builder/
 │   └── app.js               the shared runtime: every view, mastery logic, storage, keyboard, citations
 ├── design-system/
 │   ├── tokens.css           ALL colors, fonts, type scale, spacing, radii, shadows, widths (+ dark mode)
-│   ├── fonts/               Bebas Neue + Inter woff2 (Latin, OFL-1.1), inlined by build.py
+│   ├── fonts/               Cal Sans Text UI woff2 (Latin, OFL-1.1), inlined by build.py
 │   └── components.css       every component class, built only from tokens
 ├── components/*.html        one reference snippet per component: exact markup + when to use it
 ├── examples/
@@ -32,11 +32,16 @@ mock-exam-builder/
 ├── scripts/
 │   ├── build.py             verify bank → encode → fill template → inline CSS/JS → one self-contained .html
 │   └── test_exam.py         headless Playwright test of a built exam (+ optional screenshots)
-└── revise-questions/
-    └── SKILL.md             sub-skill: change existing questions' cognitive level and/or format
+├── revise-questions/
+│   └── SKILL.md             sub-skill: change existing questions' cognitive level and/or format
+└── formula-sheet/
+    ├── SKILL.md             sub-skill: companion formula sheet with worked examples, linked from the exam
+    └── template.html        its page shell, sheet styles and runtime
 ```
 
 **Changing existing questions** (rewrite at another cognitive level, or convert between single answer, multi-select and True/False): follow `revise-questions/SKILL.md` instead of the workflows below.
+
+**Formula sheet / worked examples** for a class that has an exam: follow `formula-sheet/SKILL.md`.
 
 **Build rules**
 0. **The skill folder is read-only while working on a class project.** Never edit anything under this skill (`SKILL.md`, `templates/`, `design-system/`, `components/`, `examples/`, `scripts/`) because of a project. Every change to an exam, including anything that departs from the example, is made only in the project folder the skill is pointed at (`<ClassCode>/`). Working files (`work/exam.json`, screenshots) go in the working directory, outside both the skill and the class folder. Edit the skill's own files only when the user explicitly asks to change the skill itself.
@@ -48,9 +53,9 @@ mock-exam-builder/
 6. **When the user asks for something that departs from the example** (a new behavior, a restyled component, a different layout), make the change only in that project's HTML file: edit its inlined `<style>` and runtime `<script>` directly (new rules go in the `<style>` block, not in `style=""` attributes), reusing the classes and tokens already in the file where possible. This applies to a new build too: build it from the templates first, then make the requested change in the output file. Don't touch the skill's files, don't rebuild the example, don't replace `examples/screenshots/`. Later rebuilds use `build.py --into` (see **Existing projects**), which keeps these edits.
 
 **Existing projects** (the requested exam file already exists)
-- **Check alignment, don't enforce it.** Run `python3 <skill>/scripts/build.py --check-ui <ClassCode>/<file>.html`. It compares the file's page shell, inlined styles and runtime with the skill's current `templates/base.html`, `design-system/` and `templates/app.js`, and prints `MATCH` or `DIFFER` for each, with the differing lines. Content (questions, source text, title, footer text) is ignored. It's read-only. Mention mismatches in one or two lines of the reply (e.g. "This exam uses an older runtime / a customised top bar"). **Don't change the project to match the skill** unless the user asks for that.
+- **Check alignment, don't enforce it.** Run `python3 <skill>/scripts/build.py --check-ui <ClassCode>/<file>.html`. It compares the file's page shell, inlined styles and runtime with the skill's current `templates/base.html`, `design-system/` and `templates/app.js`, and prints `MATCH` or `DIFFER` for each, with the differing lines. Content (questions, source text, title) is ignored. It's read-only. Mention mismatches in one or two lines of the reply (e.g. "This exam uses an older runtime / a customised top bar"). **Don't change the project to match the skill** unless the user asks for that.
 - **Do only what the prompt asks.** An update request adds material; a restyle request changes the UI; neither quietly brings the rest of the file in line with the example.
-- **Rebuild content with `--into`:** `python3 <skill>/scripts/build.py work/exam.json --into <ClassCode>/<file>.html` replaces only the manifest, item bank, page text, title and the generated footer, and keeps the file's own styles, runtime and page shell exactly as they are, drift included. Never rebuild an existing project without `--into`, which would reset its UI to the skill's.
+- **Rebuild content with `--into`:** `python3 <skill>/scripts/build.py work/exam.json --into <ClassCode>/<file>.html` replaces only the manifest, item bank, page text and title (and turns an old generated footer into the credit line), and keeps the file's own styles, runtime and page shell exactly as they are, drift included. Never rebuild an existing project without `--into`, which would reset its UI to the skill's.
 - If the user wants a feature the project's older runtime lacks (e.g. multi-select), say so and ask which way to go: port just that feature into the project's file by hand (keeps its other differences), or replace the file's UI with the skill's current one (a plain rebuild without `--into`, which discards the project's own UI changes).
 
 Visual direction and design rules live in the header of `design-system/components.css`; each component's markup and usage live in its `components/*.html` snippet. This file doesn't restate them.
@@ -222,8 +227,8 @@ Every revealed citation (Practice feedback, exam answer review, weakness report'
 - Also reachable from the home screen as **Browse sources** (files and the topics each feeds). During an unsubmitted mock exam it shows only the file list and topics, not page text.
 
 ### Home screen
-- Title (top bar; see `components/topbar-and-statusbar.html`), version, "Last updated".
-- Entry points: **Mock Exam** (primary), **Practice by Topic**, **Browse sources** (`components/card.html`).
+- Title (top bar; see `components/topbar-and-statusbar.html`), version, update date.
+- Entry points: **Mock Exam** first and widest with a real primary button, **Practice by Topic** and **Browse sources** as smaller cards beside it (`components/card.html`, `.home-start`).
 - **Topic mastery panel** (from mock exams only): each topic's band from its latest mock exam result, the change since the previous mock exam (▲/▼), and the number of mock exams taken. Bands: Mastered (≥85%), Solid (70–84%), Needs review (50–69%), Weak (<50%), Not attempted. Bands render per `components/badge-and-band.html`.
 - **Mock exam history:** date, score, and a link to each past attempt's results.
 - **Export progress** / **Import progress** (history JSON), since browser storage is tied to where the file is opened and can be wiped.
@@ -239,7 +244,7 @@ Every revealed citation (Practice feedback, exam answer review, weakness report'
 - Header: title, answered / total, progress bar, optional timer.
 - **Sidebar** (sticky on desktop, drawer on mobile): sections in the chosen order, each collapsible, with numbered question chips (unanswered / answered / flagged / current) and answered/total per section; "Jump to next unanswered".
 - One question at a time with Previous / Next, or scroll-all toggle.
-- Per question: options (radio buttons; checkboxes with square keys for multi-select), **Flag for review**, **confidence** (Guessing / Sure; two choices only, so every correct non-Sure answer counts as a lucky guess). Keys: 1–5 / A–E (on multi-select, each key toggles its option), T / F, M to flag. A multi-select question counts as answered once at least one option is ticked.
+- Per question: options (radio buttons; checkboxes with square keys for multi-select), **Flag for review**, **Guessing** (a No / Yes toggle, No by default; an answered question left on No counts as Sure, so a wrong answer there is a misconception and a right answer marked Yes is a lucky guess). Keys: 1–5 / A–E (on multi-select, each key toggles its option), T / F, M to flag. A multi-select question counts as answered once at least one option is ticked.
 - In-progress answers saved to `localStorage` (try/catch); **Resume** on the home screen.
 - **Submit** → confirm dialog listing unanswered and flagged items (clickable) → lock inputs, stop timer, reveal, record the attempt.
 
@@ -272,12 +277,14 @@ Every revealed citation (Practice feedback, exam answer review, weakness report'
 Stored in `localStorage` under `mockexam:<exam_id>` (try/catch; the page works without it):
 - Each **submitted mock exam attempt**: date, order used, time taken, and per item: id, concept, topic, answer, result, confidence.
 - **Topic mastery** = the topic's score in the most recent submitted mock exam that included it; trend compares with the previous one. Not attempted until a submitted mock exam includes it.
-- **Concept status** (from mock exams only): *weak* (missed in the latest mock exam, or wrong while Sure), *shaky* (right but Guessing, or missed in the previous exam and right in the latest), *secure* (right with confidence in the latest mock exam).
+- **Concept status** (from mock exams only): *weak* (missed in the latest mock exam, or wrong while Sure), *shaky* (right but Guessing, or missed in the previous exam and right in the latest), *secure* (right and not marked as a guess in the latest mock exam).
 - The recommended section order, Practice focus areas, and weakness report all read from this. Unsubmitted exams and Practice sessions never write to it.
 - Stable ids keep history valid across updates.
 
 ### Design
-Comes entirely from `design-system/` and `components/` (see **Skill files** above); readable at phone width with no horizontal scroll. Screen → components: Home = entry cards, callouts, rows (mastery, history) · Section order = reorder list · Exam = status bar, navigator, question · Results = score hero (one-line summary), meter list, collapsible level meters, weak-topic cards, callouts, study plan, revealed questions with filters · Practice = picker cards + segmented length, focus layout (centered question card, session panel docked on its left, status bar the same width as the card), question with skip, feedback, summary · Sources = file list + viewer.
+Comes entirely from `design-system/` and `components/` (see **Skill files** above); readable at phone width with no horizontal scroll. Screen → components: Home = mock exam block with Practice and Sources beside it, callouts, rows (mastery, history); Section order = reorder list; Exam = status bar, navigator, question; Results = score hero (one-line summary), meter list, collapsible level meters, weak-topic cards, callouts, study plan, revealed questions with filters; Practice = picker cards + segmented length, focus layout (centered question card, session panel docked on its left, status bar the same width as the card), question with skip, feedback, summary; Sources = file list + viewer.
+
+UI text rules (these keep the page from reading as machine-made): no middle dot (·) separators and no em dashes in anything the student sees; join facts with words, commas or full stops ("11 of 18 correct in 0:02", "Attempt 3 on Sep 25"). Headings are sentence case. Mastery bands are coloured words with no glyph. Study-plan steps are plain sentences, no bold lead-ins. Verdicts say "Correct" / "Incorrect", not chatty tutor lines. The footer is one fixed line from `templates/base.html`: "Built by Mock Exam Builder", linking to the skill's GitHub repository.
 
 ## Test before delivering
 Run `python3 <skill>/scripts/test_exam.py <ClassCode>/<file>.html --shots work/shots`. It covers the automated checks below. Then compare each screenshot, at desktop and phone width, against the matching one in `examples/screenshots/`. For a new build, apart from the content and anything the user asked to change, they must look the same. For an existing project, differences the project already had or the user asked for are expected: report them, don't fix them. If a check fails only because of such a difference, say so instead of changing the project to pass it. Confirm:

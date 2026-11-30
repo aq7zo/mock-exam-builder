@@ -1,0 +1,254 @@
+<!doctype html>
+<!--
+  Formula sheet — page shell. Never write a formula sheet from scratch; fill this one.
+  Slots:
+    {{title}}         e.g. "NSCOM03 Physical Layer Formulas"
+    {{class_code}}    e.g. "NSCOM03"
+    {{exam_file}}     the exam this sheet belongs to, e.g. "NSCOM03-mock-midterms-exam.html" (URL-encode spaces)
+    {{styles}}        the FIRST <style> block of that exam file, copied verbatim (design system + fonts + the project's own changes)
+    {{deck_options}}  one <option> per covered source file (see the example option below)
+    {{decks}}         one <div class="deck"> per source file, same order and ids as the options
+    {{footer}}        e.g. "NSCOM03 Data Communications · Built from the NSCOM03-02, -03 and -04 lecture slides"
+  Everything below the slots (sheet CSS, icons, runtime) is fixed: copy as is.
+  The one external request: MathJax from cdnjs (pinned). Offline, TeX shows as source text.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>{{title}}</title>
+<style>
+{{styles}}
+</style>
+<style>
+/* Formula sheet additions — tokens only */
+.formula { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-5); }
+.formula__main { flex: 1 1 var(--w-flex-lg); min-width: 0; display: flex; flex-direction: column; gap: var(--sp-2); }
+.tex { font-size: var(--fs-lg); color: var(--c-ink); overflow-x: auto; overflow-y: hidden; }
+.tex mjx-container[display="true"] { margin: var(--sp-1) 0 !important; text-align: start !important; }
+.tex--work { font-size: var(--fs-base); }
+.formula__alt { font-size: var(--fs-sm); color: var(--c-ink-2); }
+.vars { list-style: none; display: flex; flex-direction: column; gap: var(--sp-1); font-size: var(--fs-sm); color: var(--c-ink-2); }
+.vars b { font-family: var(--font-mono); color: var(--c-ink); }
+.tri { flex: none; display: flex; flex-direction: column; align-items: center; gap: var(--sp-1); }
+.tri svg { width: 9rem; height: auto; }
+.tri__fill { fill: var(--c-surface-2); }
+.tri__div { fill: none; stroke: var(--c-ink-2); stroke-width: 3.5; stroke-linecap: butt; }
+.tri__edge { fill: none; stroke: var(--c-ink); stroke-width: 5; stroke-linejoin: miter; stroke-miterlimit: 4; }
+.tri text { fill: var(--c-ink); font-family: "Times New Roman", "STIX Two Text", Times, serif; font-style: italic; font-size: 22px; text-anchor: middle; dominant-baseline: central; }
+.reveal > summary { list-style: none; cursor: pointer; width: fit-content; }
+.reveal > summary::-webkit-details-marker { display: none; }
+.reveal[open] > summary { margin-bottom: var(--sp-3); }
+.table td.formula-cell { color: var(--c-ink); white-space: nowrap; font-size: var(--fs-base); vertical-align: middle; }
+.table th, .table td.num { vertical-align: middle; }
+.const-list { list-style: none; display: flex; flex-direction: column; gap: var(--sp-1); font-family: var(--font-mono); font-size: var(--fs-xs); }
+.section { scroll-margin-top: calc(var(--h-topbar) + var(--sp-4)); }
+.page--sheet { max-width: calc(50rem + 2 * var(--gutter-wide)); }
+
+/* Deck picker: the file name in the viewer head is a dropdown that switches the panel below */
+.viewer__head .grow { flex: 1 1 16rem; }
+.deck[hidden] { display: none; }
+.deck-pick { position: relative; display: inline-flex; align-self: flex-start; max-width: 100%; }
+.deck-pick select {
+  appearance: none; -webkit-appearance: none; max-width: 100%; text-overflow: ellipsis; cursor: pointer;
+  padding: var(--sp-1) calc(var(--sp-3) + var(--size-icon)) var(--sp-1) var(--sp-2);
+  border: var(--bw-1) solid var(--c-border-strong); border-radius: var(--radius-md); background: var(--c-surface);
+  font-size: var(--fs-lg); font-weight: var(--fw-semibold); letter-spacing: var(--tracking-tight); line-height: var(--lh-tight);
+}
+.deck-pick select:hover { border-color: var(--c-accent); }
+.deck-pick option { background: var(--c-surface); color: var(--c-ink); }
+.deck-pick .icon { position: absolute; inset-inline-end: var(--sp-2); top: 50%; transform: translateY(-50%); pointer-events: none; color: var(--c-ink-2); }
+
+/* Formula nav: muted jump list for the current deck, docked left of the content on wide screens */
+.formula-nav { display: none; }
+@media (min-width: 76rem) {
+  .with-nav { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, calc(50rem + 2 * var(--gutter-wide))) minmax(0, 1fr); }
+  .with-nav > .page { grid-column: 2; grid-row: 1; margin-inline: 0; }
+  .formula-nav {
+    grid-column: 1; grid-row: 1; justify-self: end; width: 10.5rem;
+    display: flex; flex-direction: column; gap: var(--sp-2); align-self: start;
+    position: sticky; top: calc(var(--h-topbar) + var(--sp-6));
+    max-height: calc(100vh - var(--h-topbar) - var(--sp-10)); overflow-y: auto;
+  }
+}
+.formula-nav ul { list-style: none; display: flex; flex-direction: column; border-inline-start: var(--bw-1) solid var(--c-border); }
+.formula-nav a {
+  display: block; padding: var(--sp-1) var(--sp-3); margin-inline-start: calc(-1 * var(--bw-1));
+  border-inline-start: var(--bw-1) solid transparent; color: var(--c-ink-3); font-size: var(--fs-sm); line-height: var(--lh-snug); text-decoration: none;
+}
+.formula-nav a:hover { color: var(--c-ink-2); border-inline-start-color: var(--c-border-strong); }
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" hidden aria-hidden="true">
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></symbol>
+  <symbol id="i-file-pdf" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></symbol>
+  <symbol id="i-file-pptx" viewBox="0 0 24 24"><path d="M2 3h20"/><path d="M21 3v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3"/><path d="m7 21 5-5 5 5"/></symbol>
+  <symbol id="i-file-docx" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 12h8M8 15h8M8 18h6"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></symbol>
+  <symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></symbol>
+  <symbol id="i-external" viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14 21 3"/></symbol>
+  <symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+</svg>
+
+<header class="topbar">
+  <div class="topbar__inner">
+    <a class="topbar__brand" href="{{exam_file}}"><span class="topbar__title">{{class_code}} Reviewer</span></a>
+    <div class="topbar__actions">
+      <button class="btn btn--ghost btn--icon" type="button" id="theme-toggle" aria-label="Switch light or dark theme"><svg class="icon" aria-hidden="true"><use href="#i-moon"/></svg></button>
+    </div>
+  </div>
+</header>
+
+<main class="main" id="top">
+<div class="with-nav">
+<nav class="formula-nav" aria-label="Formulas"><p class="eyebrow">Formulas</p><ul id="formula-nav"></ul></nav>
+<div class="page page--sheet stack stack--xl">
+
+  <div class="section-head">
+    <div class="section-head__text">
+      <p class="eyebrow" id="deck-eyebrow"></p>
+      <div class="section-head__title"><h1>Formula sheet &amp; examples</h1><div class="cluster"><a class="btn btn--sm btn--ghost" href="{{exam_file}}"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-arrow-left"/></svg>Back</a></div></div>
+    </div>
+  </div>
+
+  <div class="viewer__head"><span class="file__icon" id="deck-icon" data-type="pdf"><svg class="icon icon--lg" aria-hidden="true"><use href="#i-file-pdf"/></svg></span><div class="grow stack stack--xs">
+    <label class="visually-hidden" for="deck-select">Source file</label>
+    <span class="deck-pick"><select id="deck-select" autocomplete="off">
+{{deck_options}}
+<!-- Example option. data-* drive the eyebrow, "Feeds" line and "Open original file":
+      <option value="d02" data-file="NSCOM03-02 Physical Communication Layer.pdf" data-lecture="Lecture 02 · Physical Communication Layer"
+              data-feeds="Signals and Bandwidth, Impairments, Data Rate Limits and Performance" data-pages="39">NSCOM03-02 Physical Communication Layer</option>
+-->
+    </select><svg class="icon" aria-hidden="true"><use href="#i-chevron-down"/></svg></span>
+    <span class="small muted" id="deck-feeds"></span></div>
+    <a class="btn btn--sm" id="open-source" href="#" target="_blank" rel="noopener"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-external"/></svg>Open original file</a></div>
+
+{{decks}}
+<!-- Example deck. Copy this structure for every source file; ids must be unique across the whole page.
+
+  <div class="deck stack stack--xl" id="d02">
+
+  1. Quick reference: one row per formula section below, linking to it. Slide/page column = where the formula is taught.
+  <section class="section" id="ref-d02">
+    <div class="section-head"><div class="section-head__text"><h2>Quick reference</h2></div></div>
+    <div class="table-wrap">
+      <table class="table">
+        <thead><tr><th scope="col">Topic</th><th scope="col">Formula</th><th scope="col" class="num">Slide</th></tr></thead>
+        <tbody>
+          <tr><th scope="row"><a href="#freq">Frequency / period</a></th><td class="formula-cell">\(f = \dfrac{1}{T},\;\; T = \dfrac{1}{f}\)</td><td class="num">6–7</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+  2. Constants and units the deck's problems need (only ones the material states or uses).
+    <div class="callout callout--neutral">
+      <span class="callout__icon"><svg class="icon" aria-hidden="true"><use href="#i-info"/></svg></span>
+      <div class="callout__body">
+        <p class="callout__title">Constants and units</p>
+        <ul class="const-list"><li>c = 3 × 10⁸ m/s</li><li>1 byte = 8 bits</li></ul>
+      </div>
+    </div>
+  </section>
+
+  3. One section per formula (or tight family of formulas): heading + citation, formula card, 2+ worked problems.
+  <section class="section" id="freq">
+    <div class="section-head"><div class="section-head__text"><h2>Frequency and period</h2>
+      <a class="citation" href="sources/NSCOM03-02%20Physical%20Communication%20Layer.pdf#page=6" target="_blank" rel="noopener"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-file-pdf"/></svg><span class="citation__file">NSCOM03-02 Physical Communication Layer.pdf</span><span class="citation__loc">slides 6–7</span></a></div></div>
+    <div class="card card--inset"><div class="formula"><div class="formula__main">
+      <div class="tex">\[f = \frac{1}{T} \qquad T = \frac{1}{f}\]</div>
+      <p class="formula__alt">Optional: a variant or special case, e.g. BPSK: \(r = 1\)</p>
+      <ul class="vars"><li><b>f</b> frequency in Hz</li><li><b>T</b> period in seconds</li></ul>
+    </div>
+    Optional formula triangle, only for a three-term product (t = l × r): <div class="tri" data-t="1" data-l="f" data-r="T"></div>
+    </div></div>
+    <article class="question">
+      <div class="question__meta"><span class="question__number">Problem 1</span></div>
+      <p class="question__stem">A sine wave completes 4 cycles in 1 s. What are its frequency and period?</p>
+      <details class="reveal"><summary class="btn btn--sm">Show answer</summary>
+        <div class="feedback feedback--correct">
+          <p class="feedback__verdict"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Answer</p>
+          <div class="tex tex--work">\[\begin{aligned}f &= \frac{4\ \text{cycles}}{1\ \text{s}} = 4\ \text{Hz} \\ T &= \frac{1}{f} = 0.25\ \text{s}\end{aligned}\]</div>
+          <p class="feedback__body">Optional one-line takeaway or comparison with the previous problem.</p>
+        </div>
+      </details>
+    </article>
+  </section>
+
+  </div>
+-->
+
+</div>
+</div>
+</main>
+<footer class="footer">{{footer}}</footer>
+
+<script>
+// Sources aren't hosted online: drop "Open original file" and make citations plain labels.
+if (location.protocol !== 'file:') {
+  document.getElementById('open-source').remove();
+  document.querySelectorAll('a.citation').forEach(function (a) { a.removeAttribute('href'); a.style.cursor = 'default'; });
+}
+// Deck switcher: one panel per source file; the URL hash picks the deck (#d03) or a section inside it (#pcm).
+(function () {
+  var sel = document.getElementById('deck-select'), open = document.getElementById('open-source');
+  var ICON = { pdf: 'i-file-pdf', pptx: 'i-file-pptx', ppt: 'i-file-pptx', docx: 'i-file-docx', doc: 'i-file-docx' };
+  function opt(id) { return sel.querySelector('option[value="' + id + '"]').dataset; }
+  function show(id) {
+    var d = opt(id), ext = d.file.split('.').pop().toLowerCase();
+    Array.prototype.forEach.call(sel.options, function (o) { document.getElementById(o.value).hidden = o.value !== id; });
+    sel.value = id;
+    document.getElementById('deck-eyebrow').textContent = d.lecture;
+    document.getElementById('deck-feeds').textContent = 'Feeds: ' + d.feeds + ' · ' + d.pages + ' pages';
+    var ic = document.getElementById('deck-icon');
+    ic.dataset.type = ext;
+    ic.innerHTML = '<svg class="icon icon--lg" aria-hidden="true"><use href="#' + (ICON[ext] || 'i-file-pdf') + '"/></svg>';
+    if (open) open.href = 'sources/' + encodeURIComponent(d.file);
+    document.getElementById('formula-nav').innerHTML = Array.prototype.map.call(document.querySelectorAll('#' + id + ' section[id]'), function (sec) {
+      return '<li><a href="#' + sec.id + '">' + sec.querySelector('h2').textContent + '</a></li>';
+    }).join('');
+  }
+  function fromHash() {
+    var el = location.hash && document.getElementById(location.hash.slice(1));
+    var deck = el && el.closest('.deck');
+    show(deck ? deck.id : sel.options[0].value);
+    if (el && el !== deck) el.scrollIntoView();
+  }
+  sel.addEventListener('change', function () { history.replaceState(null, '', '#' + sel.value); show(sel.value); });
+  window.addEventListener('hashchange', fromHash);
+  fromHash();
+})();
+// Theme: shares the exam's key, so both pages stay on the same theme.
+(function () {
+  var KEY = 'mockexam:theme', root = document.documentElement, btn = document.getElementById('theme-toggle');
+  function paint() { btn.innerHTML = '<svg class="icon" aria-hidden="true"><use href="#i-' + (root.getAttribute('data-theme') === 'dark' ? 'sun' : 'moon') + '"/></svg>'; }
+  try { var saved = localStorage.getItem(KEY); if (saved) root.setAttribute('data-theme', saved); } catch (e) { /* ignore */ }
+  paint();
+  btn.addEventListener('click', function () {
+    var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    root.setAttribute('data-theme', next); paint();
+    try { localStorage.setItem(KEY, next); } catch (e) { /* ignore */ }
+  });
+})();
+// Formula triangle: cover the unknown; top over bottom = divide, bottom side by side = multiply.
+(function () {
+  var TRI = 'M80 10 L152 128 L8 128 Z';
+  document.querySelectorAll('.tri').forEach(function (el, i) {
+    var d = el.dataset, id = 'tri-clip-' + i;
+    el.innerHTML = '<svg viewBox="0 0 160 136" role="img" aria-label="Formula triangle: ' + d.t + ' equals ' + d.l + ' times ' + d.r + '">' +
+      '<defs><clipPath id="' + id + '"><path d="' + TRI + '"/></clipPath></defs>' +
+      '<path class="tri__fill" d="' + TRI + '"/>' +
+      '<path class="tri__div" clip-path="url(#' + id + ')" d="M0 82 H160 M80 82 V136"/>' +
+      '<path class="tri__edge" d="' + TRI + '"/>' +
+      '<text x="80" y="58">' + d.t + '</text><text x="54" y="106">' + d.l + '</text><text x="106" y="106">' + d.r + '</text></svg>' +
+      '<span class="xsmall muted">' + (d.cap || d.t + ' = ' + d.l + ' × ' + d.r) + '</span>';
+  });
+})();
+window.MathJax = { svg: { fontCache: 'global' } };
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.js"></script>
+</body>
+</html>
