@@ -55,8 +55,10 @@ Add a card to the exam's home screen, under **Practice by topic** and above **Br
 
 ```js
 h += '<a class="card card--interactive entry" href="<file name, URL-encoded>"><span class="card__title">Formula sheet &amp; examples</span>' +
-  '<span class="card__desc">Formulas with worked examples for <which lectures>: <three or four topic names>.</span></a>';
+  '<span class="card__desc">Formulas from the lectures, with step-by-step examples.</span></a>';
 ```
+
+Use this description as written for every course; it stays true when lectures are added later.
 
 `build.py --into` keeps the runtime, so the card survives later content rebuilds. `--check-ui` will now report the runtime as `DIFFER`; that's expected.
 
@@ -74,7 +76,7 @@ Compare against the reference screenshot: same layout, components and spacing.
 
 ## Updating an existing sheet
 
-New source files with formulas → add a deck (option + panel). New formulas in a covered file → add sections, quick-reference rows and problems. Keep existing section ids so links stay valid. Edit the file in place; don't refill the template, which would drop the project's changes. Update the card description if the lecture range changed.
+New source files with formulas → add a deck (option + panel). New formulas in a covered file → add sections, quick-reference rows and problems. Keep existing section ids so links stay valid. Edit the file in place; don't refill the template, which would drop the project's changes.
 
 ## Reply
 
