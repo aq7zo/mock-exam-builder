@@ -58,8 +58,6 @@ Clone it into your personal skills folder:
 git clone https://github.com/aq7zo/mock-exam-builder.git ~/.claude/skills/mock-exam-builder
 ```
 
-To share it with everyone working in one repository, clone it into that repository's `.claude/skills/` folder instead. Claude Code picks up the skill on its next start, and uses it whenever you ask for a mock exam.
-
 ### Other agents
 
 Copy the folder into your agent's skills directory if it has one. Otherwise, tell the agent to read `mock-exam-builder/SKILL.md` and follow it.
@@ -83,6 +81,17 @@ Then ask your agent in plain language.
 | I added Lecture 3 to sources/. Update my COURSE midterms exam. | Adds new topics as new sections and practice quizzes. Existing questions keep their IDs and answers, so saved results carry over, and the exam keeps its own look. |
 | Make the Recall questions in Probability Distributions harder. | Uses the `revise-questions` sub-skill to narrow the selection, propose rewrites at another level or in another format, and show each change for approval. |
 | Make a formula sheet with worked examples for COURSE. | Uses the `formula-sheet` sub-skill to build a page with every formula, cited to its slide, and practice problems with step-by-step answers. |
+
+### Sub-skills
+
+Two smaller skills live inside this one, each in its own folder with its own `SKILL.md`. You don't install them separately: the main `SKILL.md` sends the agent to the right one when your request matches, and both follow the main skill's rules (questions only from `sources/`, citations to the page, the skill folder left untouched).
+
+| Sub-skill | Use it to | Example request | What you get |
+|---|---|---|---|
+| [`revise-questions`](revise-questions/SKILL.md) | Change questions in an exam that already exists | Turn the True/False questions in Topic 2 into multiple select. | The agent picks the questions (all, a topic, a subtopic or one question), shows each with its choices, and rewrites it at another level (Recall, Understand, Apply, Analyze) or in another format. Every change is shown before and after for your approval, and the exam is rebuilt in place, keeping its look and saved results. |
+| [`formula-sheet`](formula-sheet/SKILL.md) | Add a formula sheet to a course that has an exam | Make a formula sheet with worked examples for COURSE. | A companion page next to the exam with a quick-reference table and constants per source file, one section per formula with its variables and a citation to the slide, and practice problems whose step-by-step answers stay hidden until clicked. A card for it appears on the exam's home screen. |
+
+The formula sheet renders its maths with MathJax, loaded from a CDN. It's the only part of the project that needs a connection; offline, formulas show as TeX source unless MathJax is saved into the page.
 
 > [!IMPORTANT]
 > Answers in the HTML file are encoded, not encrypted. They're hidden from a quick look and from the page source, but someone determined can decode them. The intermediate `exam.json` holds the answers in plain text, so the skill keeps it out of the course folder.
