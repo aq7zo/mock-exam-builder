@@ -31,7 +31,7 @@ mock-exam-builder/
 │   └── screenshots/         reference shots from test_exam.py --shots: 01–11 desktop screens (03b = multi-select), m-light-*/m-dark-* phone, d-dark-* desktop dark
 ├── scripts/
 │   ├── build.py             verify bank → encode → fill template → inline CSS/JS → one self-contained .html
-│   └── test_exam.py         headless Playwright test of a built exam (+ optional screenshots)
+│   └── test_exam.py         optional headless Playwright test of a built exam (+ screenshots)
 ├── revise-questions/
 │   └── SKILL.md             sub-skill: change existing questions' cognitive level and/or format
 └── formula-sheet/
@@ -287,7 +287,7 @@ Comes entirely from `design-system/` and `components/` (see **Skill files** abov
 UI text rules (these keep the page from reading as machine-made): no middle dot (·) separators and no em dashes in anything the student sees; join facts with words, commas or full stops ("11 of 18 correct in 0:02", "Attempt 3 on Sep 25"). Headings are sentence case. Mastery bands are coloured words with no glyph. Study-plan steps are plain sentences, no bold lead-ins. Verdicts say "Correct" / "Incorrect", not chatty tutor lines. The footer is one fixed line from `templates/base.html`: "Built by Mock Exam Builder", linking to the skill's GitHub repository.
 
 ## Test before delivering
-Run `python3 <skill>/scripts/test_exam.py <ClassCode>/<file>.html --shots work/shots`. It covers the automated checks below. Then compare each screenshot, at desktop and phone width, against the matching one in `examples/screenshots/`. For a new build, apart from the content and anything the user asked to change, they must look the same. For an existing project, differences the project already had or the user asked for are expected: report them, don't fix them. If a check fails only because of such a difference, say so instead of changing the project to pass it. Confirm:
+If Playwright is installed, run `python3 <skill>/scripts/test_exam.py <ClassCode>/<file>.html --shots work/shots`. It covers the automated checks below. Playwright is not a requirement of the skill: without it, open the file in a browser you can drive (the agent's own browser on a `file://` URL), walk the checks below by hand, take the screenshots there, and say in the reply which way you tested. Then compare each screenshot, at desktop and phone width, against the matching one in `examples/screenshots/`. For a new build, apart from the content and anything the user asked to change, they must look the same. For an existing project, differences the project already had or the user asked for are expected: report them, don't fix them. If a check fails only because of such a difference, say so instead of changing the project to pass it. Confirm:
 - No console errors; all items render; only `mcq`, `msq` and `tf` exist; multi-select items render checkboxes; Not sure / Skip appears in Practice and never in Mock Exam.
 - A mock exam draws the configured length (default 100) with correct per-topic quotas.
 - Scripted runs score correctly (all correct → 100%, all wrong → 0%, where every multi-select item gets a partial pick, which proves all-or-nothing scoring).

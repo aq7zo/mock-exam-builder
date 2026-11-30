@@ -1,28 +1,27 @@
-# Mock Exam Builder
+# mock-exam-builder
 
-A Claude skill that turns your class materials into a mock exam and practice quizzes, delivered as one HTML file that works offline.
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![Agent Skill](https://img.shields.io/badge/format-Agent%20Skill-informational.svg)](SKILL.md)
+[![Python 3.8+](https://img.shields.io/badge/python-3.8%2B-informational.svg)](https://www.python.org/downloads/)
 
-Put your lecture slides, PDFs and notes in a `sources/` folder and ask Claude for a mock midterms or finals exam. You get a single file you can open by double-clicking, with two modes:
+An agent skill that turns a course's learning materials into a mock exam and per-topic practice quizzes, delivered as one HTML file that works offline.
 
-- The mock exam covers every topic (100 items by default). Answers stay hidden until you submit, and only mock exams update your mastery.
-- Practice works one topic at a time with instant feedback, starting from your weakest areas. It never changes your mastery.
+You put the lecture slides, PDFs and notes in a `sources/` folder and ask your AI agent for a mock midterms or finals exam. The agent reads every file, writes questions drawn only from that material, checks each one against the page it cites, and builds a single file students open by double-clicking.
 
-Every question comes from your materials and cites the page it came from. A citation opens the built-in source viewer with the passage highlighted.
+The skill is written in the open `SKILL.md` format, so it isn't tied to one assistant. Any agent that can read files and run a Python script can use it.
 
-> [!NOTE]
-> This is a skill for [Claude Code](https://claude.com/claude-code) and Claude apps. Claude follows `SKILL.md` to read the materials, write and check the questions, and run the build scripts, so you don't run any of it by hand.
+## Features
 
-## What it does
-
-- Writes questions only from the files in `sources/`. Every answer and explanation traces back to a quote from a specific page.
-- Uses three formats: single-answer multiple choice, multiple select (scored all or nothing) and true/false.
-- Tags each question as Recall, Understand, Apply or Analyze, and breaks your score down by level.
-- Tracks mastery per topic (Mastered, Solid, Needs review, Weak) across attempts, with a weakness report. It also lists misconceptions (wrong answers you didn't mark as a guess) and lucky guesses (right answers you did).
-- Lets you drag the exam sections into any order, or use the recommended order, weakest topics first.
-- Grows with the course: add new materials later and the exam gains new questions and topics without losing saved results.
-- Rewrites existing questions at another level or in another format with the `revise-questions` sub-skill.
-- Builds a formula sheet with every formula from the materials, each cited to its slide, plus worked problems with step-by-step answers, with the `formula-sheet` sub-skill.
-- Keeps everything in one file: styles, scripts, fonts and data are inlined, so nothing loads from the network. It has light and dark themes, a phone layout and a print layout.
+- Questions come only from the files in `sources/`. Every answer and explanation is backed by a quote from a specific page or slide, and the build rejects a quote that isn't on its cited page.
+- The mock exam covers every topic (100 items by default) and reveals answers only after submission. Only mock exams update mastery.
+- Practice quizzes cover one topic at a time with instant feedback, starting from the weakest areas. Practice never changes mastery.
+- Three formats: single-answer multiple choice, multiple select (scored all or nothing) and true/false.
+- Each question is tagged Recall, Understand, Apply or Analyze, and results break the score down by level.
+- Mastery is tracked per topic (Mastered, Solid, Needs review, Weak) across attempts, with a weakness report, a study plan, misconceptions and lucky guesses.
+- Students choose the section order, or take the recommended order with the weakest topics first.
+- Every citation opens a built-in source viewer with the quoted passage highlighted.
+- New materials can be added later. The exam gains questions and topics without losing saved results.
+- Styles, scripts, the font and the data are inlined, so nothing loads from the network. Light and dark themes, phone layout and print layout are included.
 
 ## Screenshots
 
@@ -40,96 +39,81 @@ Every question comes from your materials and cites the page it came from. A cita
 
 Every screen, including full-length results pages, is in [`examples/screenshots/`](examples/screenshots/).
 
-## Getting started
+## Requirements
 
-### Requirements
+- An AI agent that supports skills, or can be pointed at a `SKILL.md` file, and can read PDF, PPTX and DOCX files and run commands.
+- [Python 3.8 or later](https://www.python.org/downloads/). `scripts/build.py` uses only the standard library, so there is nothing to install.
 
-- [Claude Code](https://claude.com/claude-code) or a Claude app with skills turned on
-- [Python 3.8 or later](https://www.python.org/downloads/). The build script uses only the standard library.
-- [Playwright](https://playwright.dev/python/) with Chromium, only if you want to run the tests or take screenshots:
+Students need only a web browser to use the finished exam.
 
-```bash
-pip install playwright
-```
+## Installation
 
-```bash
-playwright install chromium
-```
+Put the `mock-exam-builder` folder where your agent loads skills from.
 
-### Install the skill
+### Claude Code
 
-Copy this folder into your personal skills folder so Claude can find it:
+Clone it into your personal skills folder:
 
 ```bash
-cp -r mock-exam-builder ~/.claude/skills/
+git clone https://github.com/aq7zo/mock-exam-builder.git ~/.claude/skills/mock-exam-builder
 ```
 
-To share it with a team, put it in `.claude/skills/` inside that project's repository instead.
+To share it with everyone working in one repository, clone it into that repository's `.claude/skills/` folder instead. Claude Code picks up the skill on its next start, and uses it whenever you ask for a mock exam.
+
+### Other agents
+
+Copy the folder into your agent's skills directory if it has one. Otherwise, tell the agent to read `mock-exam-builder/SKILL.md` and follow it.
 
 ## Usage
 
-### Build a new exam
-
-Put the class materials in a folder named after the class code:
+Put the course materials in a folder named after the course code:
 
 ```text
-CSOPESY/
+COURSE/
 └── sources/
-    ├── L02-Processes.pdf
-    └── L03-CPU-Scheduling.pptx
+    ├── L01-Algorithms-Complexity-and-Problem-Solving.pdf
+    └── L02-Probability-Distributions-and-Inference.pptx
 ```
 
-Then ask Claude:
+Then ask your agent in plain language.
 
-> Build a mock midterms exam for CSOPESY from the files in sources/.
-
-Claude reads every file in full, asks about the exam length and timer, writes and checks the questions, and saves `CSOPESY/CSOPESY-mock-midterms-exam.html`.
-
-### Update an existing exam
-
-Add the new files to `sources/` and ask:
-
-> I added Lecture 4 to sources/. Update my CSOPESY midterms exam.
-
-New topics get their own section and practice quiz. Existing questions keep their IDs and answers, so saved results carry over. The exam keeps its own look too, because a rebuild swaps in the content only.
-
-### Revise questions
-
-> Make the Recall questions in CPU Scheduling harder.
-
-Claude narrows down which questions you mean (all of them, a topic, a subtopic or one question), shows each one with its choices, and asks what to change: the level, or a sentence you write yourself, and the format. It tells you when one change forces the other, and shows every change before and after for your approval.
-
-### Formula sheet
-
-> Make a formula sheet with worked examples for NSCOM03.
-
-Claude picks the files that teach formulas and writes one section per formula, with the rendered formula, its variables and a citation to the slide. Each section has practice problems whose step-by-step answers stay hidden until you click them. The sheet also gets a card on the exam's home screen.
+| You ask | The agent |
+|---|---|
+| Build a mock midterms exam for COURSE from the files in sources/. | Reads every file in full, asks for the exam length and timer, writes and checks the questions, and saves `COURSE/COURSE-mock-midterms-exam.html`. |
+| I added Lecture 3 to sources/. Update my COURSE midterms exam. | Adds new topics as new sections and practice quizzes. Existing questions keep their IDs and answers, so saved results carry over, and the exam keeps its own look. |
+| Make the Recall questions in Probability Distributions harder. | Uses the `revise-questions` sub-skill to narrow the selection, propose rewrites at another level or in another format, and show each change for approval. |
+| Make a formula sheet with worked examples for COURSE. | Uses the `formula-sheet` sub-skill to build a page with every formula, cited to its slide, and practice problems with step-by-step answers. |
 
 > [!IMPORTANT]
-> Answers in the HTML file are encoded, not encrypted. They're hidden from a quick look and from the page source, but anyone determined can decode them. The intermediate `exam.json` holds the answers in plain text, so it's kept out of the class folder.
+> Answers in the HTML file are encoded, not encrypted. They're hidden from a quick look and from the page source, but someone determined can decode them. The intermediate `exam.json` holds the answers in plain text, so the skill keeps it out of the course folder.
 
-## Scripts
+## How it works
 
-Both scripts are in `scripts/`. Claude runs them for you, but you can also run them yourself.
+1. The agent reads every file in `sources/` and maps each topic, subtopic and concept to the pages that teach it.
+2. It writes the question bank as `exam.json`, with a verbatim supporting quote for every answer.
+3. `scripts/build.py` checks the bank (quotes, answers, section sizes, balance) and builds the HTML file from the templates and design system in this repository.
+4. The agent checks the result and tells you what it built, which files it covered and anything the material left unclear.
+
+The build stops on errors, such as a quote that isn't word for word on its cited page, an invalid answer, or section sizes that don't add up to the exam length. It warns about imbalance, such as too many true/false questions or the right answer landing in the same position too often.
+
+## Build script
+
+The agent runs `scripts/build.py` for you. You can also run it yourself.
 
 | Command | What it does |
 |---|---|
-| `python scripts/build.py exam.json --out-dir CSOPESY/` | Checks the questions, then builds a new exam from the templates |
-| `python scripts/build.py exam.json --into CSOPESY/<file>.html` | Replaces an existing exam's content and keeps its own styles, runtime and page layout |
-| `python scripts/build.py --extract CSOPESY/<file>.html` | Decodes an exam back to `exam.json`, answers included |
-| `python scripts/build.py --check-ui CSOPESY/<file>.html` | Reports whether an exam's page layout, styles and runtime still match the skill, without changing anything |
-| `python scripts/build.py --lint-only` | Checks the design system for raw colours and pixel font sizes outside the tokens |
-| `python scripts/test_exam.py CSOPESY/<file>.html --shots shots/` | Tests a built exam in a headless browser, and optionally saves desktop, phone and dark-theme screenshots |
+| `python scripts/build.py exam.json --out-dir COURSE/` | Checks the questions, then builds a new exam |
+| `python scripts/build.py exam.json --into COURSE/<file>.html` | Replaces an existing exam's content and keeps its own styles, runtime and page layout |
+| `python scripts/build.py --extract COURSE/<file>.html` | Decodes an exam back to `exam.json`, answers included |
+| `python scripts/build.py --check-ui COURSE/<file>.html` | Reports whether an exam's layout, styles and runtime still match the skill, without changing anything |
 
-The build stops on errors, for example a quote that doesn't appear word for word on its cited page, an invalid answer, or section sizes that don't add up to the exam length. It warns about imbalance, such as too many true/false questions or the right answer landing in the same position too often.
-
-## Project structure
+## Repository layout
 
 ```text
 mock-exam-builder/
 ├── SKILL.md                 the skill: rules, workflows and HTML specification
-├── revise-questions/        sub-skill for changing an existing question's level and format
-├── formula-sheet/           sub-skill for a formula sheet with worked examples
+├── revise-questions/        sub-skill: change an existing question's level or format
+├── formula-sheet/           sub-skill: formula sheet with worked examples
 ├── templates/               page layout (base.html) and the shared runtime (app.js)
 ├── design-system/           tokens.css, components.css and the embedded font
 ├── components/              one reference snippet per UI component
@@ -137,23 +121,25 @@ mock-exam-builder/
 │   ├── finished-exam.html   reference output (42 questions in the bank, 18 per exam)
 │   ├── sample-content/      the exam.json that builds it
 │   └── screenshots/         reference screenshots of every screen
-└── scripts/                 build.py and test_exam.py
+└── scripts/
+    ├── build.py             checks the question bank and builds the exam
+    └── test_exam.py         browser test used when changing the skill itself
 ```
 
-A new exam looks exactly like `examples/finished-exam.html`, with different content. A change you ask for in one class's exam goes into that exam's file only, never into the skill.
+Every new exam looks like `examples/finished-exam.html` with different content. A change you ask for in one course's exam goes into that exam's file only, never into the skill.
 
 ## Try the example
 
-Rebuild the reference exam:
+Build the reference exam and open it in a browser:
 
 ```bash
 python scripts/build.py examples/sample-content/exam.json --key SampleKeyForReference2026 --out examples/finished-exam.html
 ```
 
-Then test it:
+## Contributing
 
-```bash
-python scripts/test_exam.py examples/finished-exam.html
-```
+Changes to the templates, design system or runtime are checked with `scripts/test_exam.py`, which drives the reference exam in a headless browser and can save fresh screenshots. It needs [Playwright](https://playwright.dev/python/) with Chromium. Building and using exams doesn't.
 
-Open `examples/finished-exam.html` in a browser to try it.
+## License
+
+[MIT](LICENSE). The embedded font, Cal Sans Text UI, is under the SIL Open Font License, and the icons are from Lucide under the ISC License. See [LICENSE](LICENSE) for both notices.
