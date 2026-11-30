@@ -1,7 +1,6 @@
 # mock-exam-builder
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![Agent Skill](https://img.shields.io/badge/format-Agent%20Skill-informational.svg)](SKILL.md)
 [![Python 3.8+](https://img.shields.io/badge/python-3.8%2B-informational.svg)](https://www.python.org/downloads/)
 
 An agent skill that turns a course's learning materials into a mock exam and per-topic practice quizzes, delivered as one HTML file that works offline.
