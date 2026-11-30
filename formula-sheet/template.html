@@ -8,8 +8,8 @@
     {{styles}}        the FIRST <style> block of that exam file, copied verbatim (design system + fonts + the project's own changes)
     {{deck_options}}  one <option> per covered source file (see the example option below)
     {{decks}}         one <div class="deck"> per source file, same order and ids as the options
-    {{footer}}        e.g. "NSCOM03 Data Communications · Built from the NSCOM03-02, -03 and -04 lecture slides"
-  Everything below the slots (sheet CSS, icons, runtime) is fixed: copy as is.
+  Everything below the slots (sheet CSS, icons, footer, runtime) is fixed: copy as is. The icons and the footer match
+  the exam's templates/base.html; UI text follows the parent SKILL.md text rules (no middle dots, no em dashes).
   The one external request: MathJax from cdnjs (pinned). Offline, TeX shows as source text.
 -->
 <html lang="en">
@@ -54,7 +54,7 @@
   appearance: none; -webkit-appearance: none; max-width: 100%; text-overflow: ellipsis; cursor: pointer;
   padding: var(--sp-1) calc(var(--sp-3) + var(--size-icon)) var(--sp-1) var(--sp-2);
   border: var(--bw-1) solid var(--c-border-strong); border-radius: var(--radius-md); background: var(--c-surface);
-  font-size: var(--fs-lg); font-weight: var(--fw-semibold); letter-spacing: var(--tracking-tight); line-height: var(--lh-tight);
+  font-size: var(--fs-lg); font-weight: var(--fw-semibold); letter-spacing: var(--tracking-large); line-height: var(--lh-tight);
 }
 .deck-pick select:hover { border-color: var(--c-accent); }
 .deck-pick option { background: var(--c-surface); color: var(--c-ink); }
@@ -119,8 +119,8 @@
     <label class="visually-hidden" for="deck-select">Source file</label>
     <span class="deck-pick"><select id="deck-select" autocomplete="off">
 {{deck_options}}
-<!-- Example option. data-* drive the eyebrow, "Feeds" line and "Open original file":
-      <option value="d02" data-file="NSCOM03-02 Physical Communication Layer.pdf" data-lecture="Lecture 02 · Physical Communication Layer"
+<!-- Example option. data-* drive the eyebrow, the "Used by" line and "Open original file":
+      <option value="d02" data-file="NSCOM03-02 Physical Communication Layer.pdf" data-lecture="Lecture 02: Physical Communication Layer"
               data-feeds="Signals and Bandwidth, Impairments, Data Rate Limits and Performance" data-pages="39">NSCOM03-02 Physical Communication Layer</option>
 -->
     </select><svg class="icon" aria-hidden="true"><use href="#i-chevron-down"/></svg></span>
@@ -184,7 +184,7 @@
 </div>
 </div>
 </main>
-<footer class="footer">{{footer}}</footer>
+<footer class="footer">Built by <a href="https://github.com/aq7zo/mock-exam-builder" target="_blank" rel="noopener">Mock Exam Builder</a></footer>
 
 <script>
 // Sources aren't hosted online: drop "Open original file" and make citations plain labels.
@@ -202,7 +202,7 @@ if (location.protocol !== 'file:') {
     Array.prototype.forEach.call(sel.options, function (o) { document.getElementById(o.value).hidden = o.value !== id; });
     sel.value = id;
     document.getElementById('deck-eyebrow').textContent = d.lecture;
-    document.getElementById('deck-feeds').textContent = 'Feeds: ' + d.feeds + ' · ' + d.pages + ' pages';
+    document.getElementById('deck-feeds').textContent = 'Used by ' + d.feeds + ', ' + d.pages + ' pages';
     var ic = document.getElementById('deck-icon');
     ic.dataset.type = ext;
     ic.innerHTML = '<svg class="icon icon--lg" aria-hidden="true"><use href="#' + (ICON[ext] || 'i-file-pdf') + '"/></svg>';

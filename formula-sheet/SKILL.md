@@ -43,6 +43,7 @@ Copy `formula-sheet/template.html` to the class folder and fill its slots (liste
 
 - `{{styles}}`: the **first `<style>` block of the exam file, copied verbatim**, so the sheet matches the exam's look, including the project's own UI changes. Don't take `design-system/` directly.
 - `{{deck_options}}` / `{{decks}}`: follow the commented examples in the template exactly: markup, class names and order. Delete the example comments.
+- The footer is fixed ("Built by Mock Exam Builder", the same line as the exam). Text you write (lecture labels, card descriptions, takeaways) follows the parent's UI text rules: no middle dots or em dashes, so `Lecture 02: Physical Communication Layer`, not `Lecture 02 · …`.
 - Only classes from the exam's styles plus the sheet's own `<style>` block. No inline styles.
 - Citations: `sources/<file, URL-encoded>#page=N` for PDFs; for PPTX/DOCX the same link without the anchor. Location words as in `components/citation.html` (`slide 7`, `slides 6–7`, `p. 12`).
 
@@ -50,7 +51,7 @@ MathJax from cdnjs is the page's one external request. Offline, math shows as Te
 
 ## 5. Link it from the exam
 
-Add a card to the exam's home screen, after **Practice by topic** and before **Browse sources**. This is a project change (parent build rule 6), so edit the exam file's inlined runtime, not `templates/app.js`. Find the line rendering the `data-action="picker"` entry card and add after it:
+Add a card to the exam's home screen, under **Practice by topic** and above **Browse sources** (the smaller cards beside the Mock exam block). This is a project change (parent build rule 6), so edit the exam file's inlined runtime, not `templates/app.js`. Find the line rendering the `data-action="picker"` entry card and add after it:
 
 ```js
 h += '<a class="card card--interactive entry" href="<file name, URL-encoded>"><span class="card__title">Formula sheet &amp; examples</span>' +
@@ -61,9 +62,9 @@ h += '<a class="card card--interactive entry" href="<file name, URL-encoded>"><s
 
 ## 6. Test
 
-Open the page in a browser (Playwright, or the built-in browser on a `file://` URL) at desktop and phone width, light and dark:
+Open the page in a browser you can drive (the agent's own browser on a `file://` URL, or Playwright if it's installed) at desktop and phone width, light and dark:
 - No console errors; MathJax renders every formula (no raw `\(` left visible).
-- The deck picker switches decks, updates the eyebrow, "Feeds" line, file icon and "Open original file"; `#<deck id>` and `#<section id>` URLs open the right deck and section; the side nav lists the current deck's sections (wide screens).
+- The deck picker switches decks, updates the eyebrow, the "Used by" line, file icon and "Open original file"; `#<deck id>` and `#<section id>` URLs open the right deck and section; the side nav lists the current deck's sections (wide screens).
 - Every "Show answer" opens; every quick-reference link scrolls to its section.
 - Every citation link resolves to a file in `sources/`.
 - No horizontal page scroll at phone width (long formulas scroll inside `.tex`).
