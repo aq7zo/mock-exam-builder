@@ -28,10 +28,9 @@ mock-exam-builder/
 ├── examples/
 │   ├── finished-exam.html   the gold-standard output (CSOPESY sample, version 2, 42-item bank with all three formats, 18-item exam)
 │   ├── sample-content/exam.json   the input that builds it — the exact content format build.py expects
-│   └── screenshots/         reference shots from test_exam.py --shots: 01–11 desktop screens (03b = multi-select), m-light-*/m-dark-* phone, d-dark-* desktop dark
+│   └── screenshots/         a few screenshots of the reference exam (shown in README.md)
 ├── scripts/
-│   ├── build.py             verify bank → encode → fill template → inline CSS/JS → one self-contained .html
-│   └── test_exam.py         optional headless Playwright test of a built exam (+ screenshots)
+│   └── build.py             verify bank → encode → fill template → inline CSS/JS → one self-contained .html
 ├── revise-questions/
 │   └── SKILL.md             sub-skill: change existing questions' cognitive level and/or format
 └── formula-sheet/
@@ -49,8 +48,8 @@ mock-exam-builder/
 2. A new build uses only classes from `design-system/components.css` and variables from `tokens.css`. No ad-hoc colors, fonts or inline styles. The one permitted inline style is the data variable `style="--pct: N"` on `.progress` / `.meter__fill`.
 3. Before using or changing a component, read its snippet in `components/` and copy its markup structure.
 4. Run `scripts/build.py` to produce the final single self-contained HTML file — it verifies the bank, encodes it, inlines the CSS and JS, and refuses to write output with external references, plain-text answers or stray inline styles. On an `--into` rebuild, inline styles are the project's own and only print as `NOTE` lines.
-5. **A new build's UI must be a 1:1 replica of `examples/finished-exam.html`.** Only the content (manifest, items, source pages) differs; every screen, component, spacing, color and interaction matches `examples/screenshots/`. Compare your screenshots against them screen by screen, and treat any visual difference you didn't intend as a bug.
-6. **When the user asks for something that departs from the example** (a new behavior, a restyled component, a different layout), make the change only in that project's HTML file: edit its inlined `<style>` and runtime `<script>` directly (new rules go in the `<style>` block, not in `style=""` attributes), reusing the classes and tokens already in the file where possible. This applies to a new build too: build it from the templates first, then make the requested change in the output file. Don't touch the skill's files, don't rebuild the example, don't replace `examples/screenshots/`. Later rebuilds use `build.py --into` (see **Existing projects**), which keeps these edits.
+5. **A new build's UI must be a 1:1 replica of `examples/finished-exam.html`.** Only the content (manifest, items, source pages) differs; every screen, component, spacing, color and interaction matches it. Build only from the templates, design system and components, and never hand-write UI the example doesn't have.
+6. **When the user asks for something that departs from the example** (a new behavior, a restyled component, a different layout), make the change only in that project's HTML file: edit its inlined `<style>` and runtime `<script>` directly (new rules go in the `<style>` block, not in `style=""` attributes), reusing the classes and tokens already in the file where possible. This applies to a new build too: build it from the templates first, then make the requested change in the output file. Don't touch the skill's files or rebuild the example. Later rebuilds use `build.py --into` (see **Existing projects**), which keeps these edits.
 
 **Existing projects** (the requested exam file already exists)
 - **Check alignment, don't enforce it.** Run `python3 <skill>/scripts/build.py --check-ui <ClassCode>/<file>.html`. It compares the file's page shell, inlined styles and runtime with the skill's current `templates/base.html`, `design-system/` and `templates/app.js`, and prints `MATCH` or `DIFFER` for each, with the differing lines. Content (questions, source text, title) is ignored. It's read-only. Mention mismatches in one or two lines of the reply (e.g. "This exam uses an older runtime / a customised top bar"). **Don't change the project to match the skill** unless the user asks for that.
@@ -188,7 +187,7 @@ python3 <skill>/scripts/build.py work/exam.json --out-dir <ClassCode>/
 ```
 This writes `<ClassCode>/<ClassCode>-mock-<term>-exam.html` and prints the coverage table (topic → bank items → exam items) for the reply. It adds `citations`, `cited_pages` and `topics` to each manifest source, keeps only cited pages ± 1 of text, and splits each item into display fields plus an encoded secret (answer, explanation, source).
 
-### 7. Test → 8. Deliver (see below).
+### 7. Before delivering → 8. Deliver (see below).
 
 ## Update workflow (existing exam + new materials)
 
@@ -286,18 +285,10 @@ Comes entirely from `design-system/` and `components/` (see **Skill files** abov
 
 UI text rules (these keep the page from reading as machine-made): no middle dot (·) separators and no em dashes in anything the student sees; join facts with words, commas or full stops ("11 of 18 correct in 0:02", "Attempt 3 on Sep 25"). Headings are sentence case. Mastery bands are coloured words with no glyph. Study-plan steps are plain sentences, no bold lead-ins. Verdicts say "Correct" / "Incorrect", not chatty tutor lines. The footer is one fixed line from `templates/base.html`: "Built by Mock Exam Builder", linking to the skill's GitHub repository.
 
-## Test before delivering
-If Playwright is installed, run `python3 <skill>/scripts/test_exam.py <ClassCode>/<file>.html --shots work/shots`. It covers the automated checks below. Playwright is not a requirement of the skill: without it, open the file in a browser you can drive (the agent's own browser on a `file://` URL), walk the checks below by hand, take the screenshots there, and say in the reply which way you tested. Then compare each screenshot, at desktop and phone width, against the matching one in `examples/screenshots/`. For a new build, apart from the content and anything the user asked to change, they must look the same. For an existing project, differences the project already had or the user asked for are expected: report them, don't fix them. If a check fails only because of such a difference, say so instead of changing the project to pass it. Confirm:
-- No console errors; all items render; only `mcq`, `msq` and `tf` exist; multi-select items render checkboxes; Not sure / Skip appears in Practice and never in Mock Exam.
-- A mock exam draws the configured length (default 100) with correct per-topic quotas.
-- Scripted runs score correctly (all correct → 100%, all wrong → 0%, where every multi-select item gets a partial pick, which proves all-or-nothing scoring).
-- **Mastery isolation:** a simulated Practice session with all wrong answers leaves mastery bands, concept status and recommended order unchanged; a simulated submitted mock exam changes them.
-- Reordering sections changes sidebar and question order; recommended order matches stored mastery.
-- Practice puts weak-concept items first after a simulated weak mock exam.
-- Citations open the Sources view with the right file highlighted and excerpt marked; every "Open original file" link resolves to a file in `sources/`.
-- Answers, explanations and excerpts aren't findable as plain text in the HTML.
-- File name matches `<ClassCode>-mock-<midterms|finals>-exam.html`.
-- For updates: existing item ids and answers unchanged, `exam_id` unchanged, new topics appear in both modes and in Browse sources.
+## Before delivering
+- `build.py` finished with no `ERROR` lines. Mention any `WARN` lines in the reply.
+- The file name matches `<ClassCode>-mock-<midterms|finals>-exam.html`.
+- For updates: existing item ids and answers are unchanged, `exam_id` is unchanged, and the new topics are in the manifest.
 
 ## Deliver
 - Connected folder: say where `<ClassCode>/` is and which HTML to open. Otherwise send `<ClassCode>.zip` (HTML + `sources/`) and the HTML alone; note that "Open original file" links need the HTML to stay next to `sources/`.

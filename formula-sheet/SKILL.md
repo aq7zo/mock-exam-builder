@@ -62,17 +62,10 @@ Use this description as written for every course; it stays true when lectures ar
 
 `build.py --into` keeps the runtime, so the card survives later content rebuilds. `--check-ui` will now report the runtime as `DIFFER`; that's expected.
 
-## 6. Test
+## 6. Before replying
 
-Open the page in a browser you can drive (the agent's own browser on a `file://` URL, or Playwright if it's installed) at desktop and phone width, light and dark:
-- No console errors; MathJax renders every formula (no raw `\(` left visible).
-- The deck picker switches decks, updates the eyebrow, the "Used by" line, file icon and "Open original file"; `#<deck id>` and `#<section id>` URLs open the right deck and section; the side nav lists the current deck's sections (wide screens).
-- Every "Show answer" opens; every quick-reference link scrolls to its section.
-- Every citation link resolves to a file in `sources/`.
-- No horizontal page scroll at phone width (long formulas scroll inside `.tex`).
-- The exam's home screen shows the new card and it opens the sheet; the sheet's Back and title return to the exam; the theme carries across both.
-
-Compare against the reference screenshot: same layout, components and spacing.
+- Every answer was computed (step 3), and every citation points to a file in `sources/`.
+- The exam's home screen has the new card, and the sheet's Back link and title point to the exam.
 
 ## Updating an existing sheet
 

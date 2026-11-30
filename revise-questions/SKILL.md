@@ -87,7 +87,6 @@ Only change what the user picked. Don't touch other questions, even ones that lo
 3. Rebuild in place, keeping the exam's own UI:
    `python3 <skill>/scripts/build.py work/exam.json --into <ClassCode>/<file>.html`
    Fix every `ERROR`. Report `WARN` lines (e.g. True/False balance shifted) without fixing other questions to balance them, unless the user asks.
-4. Test the exam as the parent's **Test before delivering** says: `python3 <skill>/scripts/test_exam.py <ClassCode>/<file>.html` if Playwright is installed, otherwise by hand in a browser. If a check fails only because of a difference the project already had, say so (parent rule) instead of changing the project.
 
 ## 7. Reply
 

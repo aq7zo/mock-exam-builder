@@ -2,3 +2,17 @@ __pycache__/
 *.pyc
 work/
 credit-footer/
+
+# Local development only: the browser test and the full screenshot set it writes.
+# The README screenshots below stay in the repository.
+scripts/test_exam.py
+examples/screenshots/*
+!examples/screenshots/02-order.png
+!examples/screenshots/03-exam.png
+!examples/screenshots/06b-results-top.png
+!examples/screenshots/07-sources.png
+!examples/screenshots/09-practice-feedback.png
+!examples/screenshots/11-home-history.png
+!examples/screenshots/d-dark-home.png
+!examples/screenshots/m-dark-drawer.png
+!examples/screenshots/m-light-exam.png

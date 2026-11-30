@@ -8,8 +8,6 @@ An agent skill that turns a course's learning materials into a mock exam and per
 
 You put the lecture slides, PDFs and notes in a `sources/` folder and ask your AI agent for a mock midterms or finals exam. The agent reads every file, writes questions drawn only from that material, checks each one against the page it cites, and builds a single file students open by double-clicking.
 
-The skill is written in the open `SKILL.md` format, so it isn't tied to one assistant. Any agent that can read files and run a Python script can use it.
-
 ## Features
 
 - Questions come only from the files in `sources/`. Every answer and explanation is backed by a quote from a specific page or slide, and the build rejects a quote that isn't on its cited page.
@@ -36,8 +34,6 @@ The skill is written in the open `SKILL.md` format, so it isn't tied to one assi
 | Dark theme | Phone, light | Phone, dark |
 |:---:|:---:|:---:|
 | <img src="examples/screenshots/d-dark-home.png" alt="Home screen in the dark theme" width="300"> | <img src="examples/screenshots/m-light-exam.png" alt="Mock exam question on a phone" width="160"> | <img src="examples/screenshots/m-dark-drawer.png" alt="Question navigator drawer on a phone in the dark theme" width="160"> |
-
-Every screen, including full-length results pages, is in [`examples/screenshots/`](examples/screenshots/).
 
 ## Requirements
 
@@ -129,25 +125,12 @@ mock-exam-builder/
 ├── examples/
 │   ├── finished-exam.html   reference output (42 questions in the bank, 18 per exam)
 │   ├── sample-content/      the exam.json that builds it
-│   └── screenshots/         reference screenshots of every screen
+│   └── screenshots/         the screenshots shown above
 └── scripts/
-    ├── build.py             checks the question bank and builds the exam
-    └── test_exam.py         browser test used when changing the skill itself
+    └── build.py             checks the question bank and builds the exam
 ```
 
 Every new exam looks like `examples/finished-exam.html` with different content. A change you ask for in one course's exam goes into that exam's file only, never into the skill.
-
-## Try the example
-
-Build the reference exam and open it in a browser:
-
-```bash
-python scripts/build.py examples/sample-content/exam.json --key SampleKeyForReference2026 --out examples/finished-exam.html
-```
-
-## Contributing
-
-Changes to the templates, design system or runtime are checked with `scripts/test_exam.py`, which drives the reference exam in a headless browser and can save fresh screenshots. It needs [Playwright](https://playwright.dev/python/) with Chromium. Building and using exams doesn't.
 
 ## License
 
