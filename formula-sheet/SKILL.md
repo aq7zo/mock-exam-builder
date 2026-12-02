@@ -47,7 +47,7 @@ Copy `formula-sheet/template.html` to the class folder and fill its slots (liste
 - Only classes from the exam's styles plus the sheet's own `<style>` block. No inline styles.
 - Citations: `sources/<file, URL-encoded>#page=N` for PDFs; for PPTX/DOCX the same link without the anchor. Location words as in `components/citation.html` (`slide 7`, `slides 6–7`, `p. 12`).
 
-MathJax from cdnjs is the page's one external request. Offline, math shows as TeX source. If the user needs the sheet fully offline, download `tex-svg.js` (same pinned version) once and inline it in place of the `<script src>` (~2 MB).
+Last, make the sheet work offline: `python <skill>/formula-sheet/inline_mathjax.py "<sheet>.html"`. It replaces the template's MathJax `<script src>` with the bundled copy in `formula-sheet/mathjax/` (same pinned 3.2.2, adds ~2 MB), so the page makes no external requests. Never read or paste that file yourself.
 
 ## 5. Link it from the exam
 
@@ -66,11 +66,12 @@ Use this description as written for every course; it stays true when lectures ar
 
 - Every answer was computed (step 3), and every citation points to a file in `sources/`.
 - The exam's home screen has the new card, and the sheet's Back link and title point to the exam.
+- MathJax is inlined: the sheet has no `<script src=` pointing to cdnjs.
 
 ## Updating an existing sheet
 
-New source files with formulas → add a deck (option + panel). New formulas in a covered file → add sections, quick-reference rows and problems. Keep existing section ids so links stay valid. Edit the file in place; don't refill the template, which would drop the project's changes.
+New source files with formulas → add a deck (option + panel). New formulas in a covered file → add sections, quick-reference rows and problems. Keep existing section ids so links stay valid. Edit the file in place; don't refill the template, which would drop the project's changes. Edit with targeted replacements, never by reading the whole file: an inlined sheet holds ~2 MB of MathJax. An older sheet that still loads MathJax from cdnjs: run `inline_mathjax.py` on it.
 
 ## Reply
 
-Say where the sheet is, which files it covers, the number of formula sections and problems per deck, anything the material leaves unclear or contradictory, and that MathJax needs a connection unless it was inlined. Don't paste problem answers.
+Say where the sheet is, which files it covers, the number of formula sections and problems per deck, and anything the material leaves unclear or contradictory. Don't paste problem answers.

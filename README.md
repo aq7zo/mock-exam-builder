@@ -89,7 +89,7 @@ Three smaller skills live inside this one, each in its own folder with its own `
 | [`formula-sheet`](formula-sheet/SKILL.md) | Add a formula sheet to a course that has an exam | Make a formula sheet with worked examples for COURSE. | A companion page next to the exam with a quick-reference table and constants per source file, one section per formula with its variables and a citation to the slide, and practice problems whose step-by-step answers stay hidden until clicked. A card for it appears on the exam's home screen. |
 | [`keyword-sheet`](keyword-sheet/SKILL.md) | Make a sheet of key terms to memorize before a multiple-choice exam | Make a keyword sheet for my COURSE finals. | A two-column Word file saved next to the exam, with key terms per lecture, sections chosen for the subject (people and a master timeline for history, protocols and acronyms for networking, formulas for maths) and a Don't Confuse list of look-alike pairs. The agent checks that the answer to every exam question is on the sheet. Your own edits in Word are kept when the sheet is updated. |
 
-The formula sheet renders its maths with MathJax, loaded from a CDN. It's the only part of the project that needs a connection; offline, formulas show as TeX source unless MathJax is saved into the page.
+The formula sheet renders its maths with MathJax, bundled into the page, so it works offline like the exam.
 
 > [!IMPORTANT]
 > Answers in the HTML file are encoded, not encrypted. They're hidden from a quick look and from the page source, but someone determined can decode them. The intermediate `exam.json` holds the answers in plain text, so the skill keeps it out of the course folder.

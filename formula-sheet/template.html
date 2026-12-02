@@ -10,7 +10,7 @@
     {{decks}}         one <div class="deck"> per source file, same order and ids as the options
   Everything below the slots (sheet CSS, icons, footer, runtime) is fixed: copy as is. The icons and the footer match
   the exam's templates/base.html; UI text follows the parent SKILL.md text rules (no middle dots, no em dashes).
-  The one external request: MathJax from cdnjs (pinned). Offline, TeX shows as source text.
+  MathJax loads from cdnjs here only as a marker: once filled, run inline_mathjax.py on the sheet to bundle it, so it works offline.
 -->
 <html lang="en">
 <head>
