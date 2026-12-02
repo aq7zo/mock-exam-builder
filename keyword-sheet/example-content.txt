@@ -1,0 +1,109 @@
+# Lecture 2: Processes
+
+## Key Terms
+- **Program**: passive entity; a file of instructions stored on disk
+- **Process**: a program in execution; active, has a **program counter**
+  - A program becomes a process when its executable is loaded into memory
+  - One program can be **several processes** (several users running the same mail program)
+- **Memory layout**: four sections of a process
+  - **Text**: the executable code
+  - **Data**: global variables
+  - **Heap**: memory dynamically allocated during run time
+  - **Stack**: function parameters, return addresses, local variables
+- **Process states**: New, Ready, Running, Waiting, Terminated
+  - **Ready**: waiting to be assigned to a processor
+  - **Waiting**: waiting for an event, such as I/O completion
+  - Only **one** process running per core at any instant
+- **PCB (process control block)**: also called **task control block**; represents a process in the OS
+  - Holds: state, program counter, CPU registers, scheduling info (priority), memory-management info, accounting info (CPU time used), I/O status (open files)
+- **Context switch**: save the old process's state, load the new one's
+  - Context is stored in the **PCB**
+  - Pure **overhead**: no useful work while switching
+  - Speed depends on memory speed, number of registers that must be copied, hardware support
+- **fork()**: creates a child process, a copy of the parent's address space
+  - Returns **zero** in the child, the child's **PID** in the parent
+- **exec()**: used after fork() to replace the memory space with a new program
+
+## Don't Confuse
+- **Program vs. process**: passive file on disk vs. program in execution
+- **I/O vs. interrupt**: I/O request sends Running to **Waiting**; an interrupt sends Running to **Ready**
+- **I/O completes**: Waiting goes to **Ready**, not directly to Running
+- **fork() vs. exec()**: fork() copies the process; exec() replaces its program
+
+# Lecture 3: CPU Scheduling
+
+## Key Terms
+- **Goal**: maximize CPU utilization in a multiprogrammed system
+- **CPU-I/O burst cycle**: execution alternates CPU execution and I/O wait
+- **CPU scheduler**: picks a ready process in memory and allocates the CPU to it
+- **Nonpreemptive**: process keeps the CPU until it terminates or switches to waiting
+- **Preemptive**: any other case; the CPU can be taken away
+- **Scheduling criteria**:
+  - **CPU utilization**: keep the CPU as busy as possible (maximize)
+  - **Throughput**: processes completed per time unit (maximize)
+  - **Turnaround time**: submission to completion (minimize)
+  - **Waiting time**: time spent in the **ready queue** (minimize)
+  - **Response time**: submission until the **first response** (minimize)
+- **Convoy effect**: short processes wait behind one long process (FCFS)
+- **Starvation**: low-priority processes may never execute
+- **Aging**: gradually raise the priority of processes that wait a long time
+
+## Algorithms
+- **FCFS (First-Come, First-Served)**: first to request gets the CPU first; **nonpreemptive**
+- **SJF (Shortest-Job-First)**: schedules the shortest **next CPU burst**
+  - **Optimal**: minimum average waiting time for a given set of processes
+  - Next burst can only be estimated, e.g. **exponential averaging**
+  - Preemptive version: **shortest-remaining-time-first**
+- **Round Robin (RR)**: each process gets a **time quantum** (10 to 100 ms), then goes to the end of the ready queue
+  - Very large quantum: behaves like **FCFS**
+  - Very small quantum: context-switch overhead too high
+  - Rule of thumb: **80 percent** of CPU bursts shorter than the quantum
+- **Priority**: CPU goes to the highest priority; **smallest integer = highest** (in this course)
+  - SJF is priority scheduling with priority = predicted next CPU burst
+
+## Formulas
+- **Average waiting time**: sum of waiting times / number of processes
+  - FCFS, P1 = 24, P2 = 3, P3 = 3 ms in order P1, P2, P3: (0 + 24 + 27) / 3 = **17 ms**
+  - Same processes in order P2, P3, P1: (6 + 0 + 3) / 3 = **3 ms**
+
+## Don't Confuse
+- **Turnaround vs. waiting vs. response time**: whole run vs. time in ready queue vs. until first response
+- **SJF vs. SRTF**: nonpreemptive vs. preemptive shortest-job scheduling
+- **Starvation vs. aging**: the problem vs. its solution in priority scheduling
+- **Large vs. small quantum**: like FCFS vs. too much context-switch overhead
+
+# Lecture 4: Threads and Concurrency
+
+## Key Terms
+- **Thread**: basic unit of CPU utilization
+  - Has its own: **thread ID, program counter, register set, stack**
+  - Shares with its process's threads: code section, data section, OS resources (open files, signals)
+- **Benefits of multithreading**:
+  - **Responsiveness**: keeps running even if part is blocked
+  - **Resource sharing**: threads share the process's memory and resources by default
+  - **Economy**: creating and switching threads is cheaper than processes
+  - **Scalability**: threads may run in parallel on different cores
+- **Concurrency**: more than one task makes progress
+- **Parallelism**: more than one task runs **simultaneously**
+  - Concurrency without parallelism: single core, tasks interleaved over time
+- **User threads**: managed above the kernel without kernel support
+- **Kernel threads**: supported and managed directly by the OS
+
+## Formulas
+- **Amdahl's Law**: speedup ≤ 1 / (S + (1 − S) / N)
+  - **S**: serial portion of the application
+  - **N**: number of processing cores
+  - 25 percent serial, 1 to 2 cores: speedup at most **1.6 times**
+  - As N approaches infinity, speedup converges to **1 / S**
+
+## Models
+- **Many-to-one**: many user threads to one kernel thread
+  - One blocking system call blocks the **entire process**; no parallelism on multicore
+- **One-to-one**: each user thread to a kernel thread
+  - More concurrency, but each user thread needs a kernel thread
+- **Many-to-many**: many user threads multiplexed onto a **smaller or equal** number of kernel threads
+
+## Don't Confuse
+- **Concurrency vs. parallelism**: making progress vs. running at the same time
+- **What a thread owns vs. shares**: owns ID, PC, registers, stack; shares code, data, files
+- **Many-to-one vs. many-to-many**: one kernel thread vs. smaller or equal number of kernel threads

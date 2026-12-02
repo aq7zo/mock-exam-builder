@@ -1,6 +1,6 @@
 ---
 name: "mock-exam-builder"
-description: "Build or update a self-contained HTML midterms/finals mock exam and per-topic practice quizzes strictly from class materials in a sources/ folder, with clickable citations, exam-based mastery tracking, reorderable sections, and incremental updates."
+description: "Build or update a self-contained HTML midterms/finals mock exam and per-topic practice quizzes strictly from class materials in a sources/ folder, with clickable citations, exam-based mastery tracking, reorderable sections, and incremental updates. Also makes companion formula sheets and two-column Word keyword sheets (key terms to memorize) for the same class."
 ---
 
 # Mock Exam Builder
@@ -33,14 +33,20 @@ mock-exam-builder/
 │   └── build.py             verify bank → encode → fill template → inline CSS/JS → one self-contained .html
 ├── revise-questions/
 │   └── SKILL.md             sub-skill: change existing questions' cognitive level and/or format
-└── formula-sheet/
-    ├── SKILL.md             sub-skill: companion formula sheet with worked examples, linked from the exam
-    └── template.html        its page shell, sheet styles and runtime
+├── formula-sheet/
+│   ├── SKILL.md             sub-skill: companion formula sheet with worked examples, linked from the exam
+│   └── template.html        its page shell, sheet styles and runtime
+└── keyword-sheet/
+    ├── SKILL.md             sub-skill: two-column Word keyword sheet to memorize, saved next to the exam
+    ├── build.py             content file → .docx, --extract back, --coverage against the exam
+    └── example-content.txt  a worked example of the content file
 ```
 
 **Changing existing questions** (rewrite at another cognitive level, or convert between single answer, multi-select and True/False): follow `revise-questions/SKILL.md` instead of the workflows below.
 
 **Formula sheet / worked examples** for a class that has an exam: follow `formula-sheet/SKILL.md`.
+
+**Keyword sheet / memorization reviewer** (a two-column Word file of key terms for an MCQ exam): follow `keyword-sheet/SKILL.md`.
 
 **Build rules**
 0. **The skill folder is read-only while working on a class project.** Never edit anything under this skill (`SKILL.md`, `templates/`, `design-system/`, `components/`, `examples/`, `scripts/`) because of a project. Every change to an exam, including anything that departs from the example, is made only in the project folder the skill is pointed at (`<ClassCode>/`). Working files (`work/exam.json`, screenshots) go in the working directory, outside both the skill and the class folder. Edit the skill's own files only when the user explicitly asks to change the skill itself.
