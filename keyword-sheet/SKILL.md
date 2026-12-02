@@ -95,9 +95,9 @@ The script checks its own output: a valid file, two columns, and that `--extract
   - Windows without LibreOffice: Word through PowerShell COM. `$w = New-Object -ComObject Word.Application; $d = $w.Documents.Open($docx, $false, $true); $d.ComputeStatistics(2)` gives the page count, `$d.ExportAsFixedFormat($pdf, 17)` writes the PDF, then `$d.Close($false); $w.Quit()`.
   - Turn pages into images with `pdftoppm`, or with PyMuPDF (`pymupdf.open(pdf)[i].get_pixmap(dpi=70).save(png)`) if it's missing.
 
-## 7. Keep it out of git when the slides are private
+## 7. Leave it in git
 
-If the exam's directory is in a git repo that keeps the slides out (`sources/*` in `.gitignore`, a README saying the slides aren't shared, other slide-derived files ignored), add the sheet's file name to `.gitignore` the same way and say so. Otherwise ask before adding it.
+Never add the sheet to `.gitignore`. A repo may ignore `sources/` because the slides are the instructor's property, but the sheet is the skill's own output, like the exam and the formula sheet, so it gets committed with them.
 
 ## Updating an existing sheet
 
@@ -111,4 +111,4 @@ python3 <skill>/keyword-sheet/build.py --extract <dir>/<sheet>.docx > <temp>/<co
 
 ## Reply
 
-Say where the sheet is, its page count, the sections picked and why, entries per unit, what the coverage check added (or that it was skipped and why), every contradiction found between pages, and whether it was added to `.gitignore`.
+Say where the sheet is, its page count, the sections picked and why, entries per unit, what the coverage check added (or that it was skipped and why), and every contradiction found between pages.
