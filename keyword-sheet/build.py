@@ -30,7 +30,7 @@ PAGES = {  # width, height in twentieths of a point (1440 = 1 inch)
     'a4': (11906, 16838),
 }
 MASTER = 'Master Timeline'
-FOOTER = 'Built by Mock Exam Builder'
+FOOTER_URL = 'https://github.com/aq7zo/mock-exam-builder'  # same link as the exam's footer
 W = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main'
 R = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships'
 MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec']
@@ -157,8 +157,10 @@ def build(blocks, out, title, page, font):
                  '<w:lvl w:ilvl="1"><w:start w:val="1"/><w:numFmt w:val="bullet"/><w:lvlText w:val="-"/><w:lvlJc w:val="left"/>'
                  '<w:pPr><w:ind w:left="520" w:hanging="200"/></w:pPr></w:lvl></w:abstractNum>'
                  '<w:num w:numId="1"><w:abstractNumId w:val="0"/></w:num></w:numbering>')
-    footer = (f'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:ftr xmlns:w="{W}">'
-              f'<w:p><w:pPr><w:pStyle w:val="Footer"/></w:pPr><w:r><w:t>{FOOTER}</w:t></w:r></w:p></w:ftr>')
+    footer = (f'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:ftr xmlns:w="{W}" xmlns:r="{R}">'
+              '<w:p><w:pPr><w:pStyle w:val="Footer"/></w:pPr><w:r><w:t xml:space="preserve">Built by </w:t></w:r>'
+              '<w:hyperlink r:id="rIdLink"><w:r><w:rPr><w:color w:val="0563C1"/><w:u w:val="single"/></w:rPr>'
+              '<w:t>Mock Exam Builder</w:t></w:r></w:hyperlink></w:p></w:ftr>')
     ct = ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
           '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
           '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'
@@ -177,11 +179,14 @@ def build(blocks, out, title, page, font):
                 f'<Relationship Id="rIdStyles" Type="{rel}styles" Target="styles.xml"/>'
                 f'<Relationship Id="rIdNumbering" Type="{rel}numbering" Target="numbering.xml"/>'
                 f'<Relationship Id="rIdFooter" Type="{rel}footer" Target="footer1.xml"/></Relationships>')
+    footer_rels = ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+                   '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+                   f'<Relationship Id="rIdLink" Type="{rel}hyperlink" Target="{FOOTER_URL}" TargetMode="External"/></Relationships>')
     with zipfile.ZipFile(out, 'w', zipfile.ZIP_DEFLATED) as z:
         for name, data in [('[Content_Types].xml', ct), ('_rels/.rels', rels),
                            ('word/_rels/document.xml.rels', doc_rels), ('word/document.xml', document),
                            ('word/styles.xml', styles), ('word/numbering.xml', numbering),
-                           ('word/footer1.xml', footer)]:
+                           ('word/footer1.xml', footer), ('word/_rels/footer1.xml.rels', footer_rels)]:
             z.writestr(name, data)
     return len(body), len(timeline)
 

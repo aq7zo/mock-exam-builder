@@ -80,7 +80,7 @@ Write `<temp>/<ClassCode>-<term>-keywords.txt`. `example-content.txt` in this fo
 python3 <skill>/keyword-sheet/build.py <temp>/<content>.txt --out <dir>/<ClassCode>-<term>-keywords.docx --title "<ClassCode> <Term>: Key Words"
 ```
 
-The output: 8.5 × 13 in pages (`--page folio`, the default; also `legal`, `letter`, `a4`), 0.5 in margins, a real two-column section with a separator line, Courier New (`--font` to change), body 11 pt, subheadings 12 pt bold, unit headings 13 pt bold with a bottom rule, built-in bullets, headings kept with the next line, and a "Built by Mock Exam Builder" footer.
+The output: 8.5 × 13 in pages (`--page folio`, the default; also `legal`, `letter`, `a4`), 0.5 in margins, a real two-column section with a separator line, Courier New (`--font` to change), body 11 pt, subheadings 12 pt bold, unit headings 13 pt bold with a bottom rule, built-in bullets, headings kept with the next line, and a "Built by Mock Exam Builder" footer linking to the GitHub repo, like the exam's.
 
 The script checks its own output: a valid file, two columns, and that `--extract` gives the content back. A round-trip error almost always means an unbalanced `**` on the line it prints.
 
