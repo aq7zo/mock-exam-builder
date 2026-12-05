@@ -36,11 +36,7 @@ You put the lecture slides, PDFs and notes in a `sources/` folder and ask your A
 | <img src="examples/screenshots/d-dark-home.png" alt="Home screen in the dark theme" width="300"> | <img src="examples/screenshots/m-light-exam.png" alt="Mock exam question on a phone" width="160"> | <img src="examples/screenshots/m-dark-drawer.png" alt="Question navigator drawer on a phone in the dark theme" width="160"> |
 
 ## Requirements
-
-- An AI agent that supports skills, or can be pointed at a `SKILL.md` file, and can read PDF, PPTX and DOCX files and run commands.
-- [Python 3.8 or later](https://www.python.org/downloads/). `scripts/build.py` and `keyword-sheet/build.py` use only the standard library, so there is nothing to install.
-
-Students need only a web browser to use the finished exam. The keyword sheet opens in Word, Google Docs or LibreOffice.
+- [Python 3.8 or later](https://www.python.org/downloads/). `scripts/build.py` and `keyword-sheet/build.py` use only the standard library.
 
 ## Installation
 
