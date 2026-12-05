@@ -95,21 +95,38 @@ def master_timeline(blocks):
 
 # ---------- docx writing ----------
 
+# Unicode sub/superscript glyphs are tiny at body size, so they get their own larger runs (half-points).
+SUBS = '₀-ₜᵢ-ᵪ'
+SUPS = '¹²³⁰-ⁿ'
+SCRIPT = re.compile(f'([{SUBS}]+|[{SUPS}]+)')
+SCRIPT_SIZE = {'sub': 28, 'sup': 24}  # about 14 pt and 12 pt next to the 11 pt body
+# ponytail: body line pitch measured for Courier New at 11 pt (1.13 x size). Other --font values may differ by a point.
+BODY_PITCH = 249  # twentieths of a point
+
+
 def runs(text, bold_markup):
     if not bold_markup:
         text = text.replace('**', '')
-        return f'<w:r><w:t xml:space="preserve">{escape(text)}</w:t></w:r>'
     out = []
-    for i, part in enumerate(text.split('**')):
-        if part:
-            b = '<w:rPr><w:b/></w:rPr>' if i % 2 else ''
-            out.append(f'<w:r>{b}<w:t xml:space="preserve">{escape(part)}</w:t></w:r>')
+    for i, part in enumerate(text.split('**') if bold_markup else [text]):
+        for piece in SCRIPT.split(part):
+            if not piece:
+                continue
+            props = '<w:b/>' if i % 2 else ''
+            if SCRIPT.fullmatch(piece):
+                size = SCRIPT_SIZE['sub' if re.match(f'[{SUBS}]', piece) else 'sup']
+                props += f'<w:sz w:val="{size}"/><w:szCs w:val="{size}"/>'
+            rpr = f'<w:rPr>{props}</w:rPr>' if props else ''
+            out.append(f'<w:r>{rpr}<w:t xml:space="preserve">{escape(piece)}</w:t></w:r>')
     return ''.join(out)
 
 
 def para(style, text, level=None):
     num = f'<w:numPr><w:ilvl w:val="{level}"/><w:numId w:val="1"/></w:numPr>' if level is not None else ''
-    return f'<w:p><w:pPr><w:pStyle w:val="{style}"/>{num}</w:pPr>{runs(text, style == "Body")}</w:p>'
+    # Lines with enlarged scripts keep the normal body pitch instead of growing taller.
+    exact = (f'<w:spacing w:line="{BODY_PITCH}" w:lineRule="exact"/>'
+             if style == 'Body' and SCRIPT.search(text) else '')
+    return f'<w:p><w:pPr><w:pStyle w:val="{style}"/>{num}{exact}</w:pPr>{runs(text, style == "Body")}</w:p>'
 
 
 def style(sid, name, size, before, after, extra_p='', extra_r=''):

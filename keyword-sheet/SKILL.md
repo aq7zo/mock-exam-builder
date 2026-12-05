@@ -54,6 +54,9 @@ For another subject, choose sections from what a multiple-choice question could 
 
 **Don't Confuse is the most valuable section.** One line per pair or group that would make a good distractor: similar acronyms, formulas that differ by one term, two rules or laws with similar names, people who share a surname, events close in date, overlapping definitions. Say what tells them apart. When pages contradict each other, record both versions here with their locations; don't pick one.
 
+- Each side of a comparison is a short phrase, not one word. `SJF vs. SRTF: nonpreemptive vs. preemptive` is fine, but `Compiler vs. linker vs. loader: makes object files, joins them into an executable, puts it in memory` beats `object files vs. one executable vs. into memory`.
+- Include the problem/fix pairs and the call pairs the material teaches together, such as starvation vs. aging and fork() vs. exec().
+
 ## 4. Write the content file
 
 Write `<temp>/<ClassCode>-<term>-keywords.txt`. `example-content.txt` in this folder is a complete worked example (the CSOPESY sample). Format:
@@ -65,12 +68,38 @@ Write `<temp>/<ClassCode>-<term>-keywords.txt`. `example-content.txt` in this fo
   - sub-point                        two-space indent, one level only
 ```
 
-- Keep each definition under 15 words, in the material's wording. A vague slide stays vague on the sheet.
+**Wording: clear first, then short.**
+- Each entry is one line that makes sense on its own, usually 8 to 20 words. Say what the term is or does, not just what group it belongs to.
+- A student should never need to look up a term the sheet already lists. If an entry names things (a list of services, states, fields, queues, types), give each one its own sub-bullet with a short explanation. A bare list of names is not enough.
+- Keep the material's own terminology and add no facts the material doesn't state. Adding clarity means rewording what the slides say, not bringing in outside knowledge.
 - Bold the key word, plus at most the single most testable fact in the definition (a year, a number, a name).
+
+**Punctuation:** no semicolons. Join ideas with commas or "and", or move the second idea into a sub-point. Write `Its problem is starvation, fixed by aging`, not `Problem: starvation; solution: aging`. The content file should contain no `;` at all.
+
+**Sequences:** anything the material presents as ordered steps gets one numbered sub-bullet per step. The parent entry is just the bold concept name and a colon, like any other entry, with no "in order" or other lead-in. Start each sub-bullet with its number. Never put two steps on one line.
+
+```
+- **Context switch**:
+  - 1 save the old process's state in its PCB
+  - 2 load the new process's state from its PCB
+```
+
+A sequence nested under another entry uses `- **Steps**:` as its parent line. Sub-points go only one level deep, so the numbered steps follow it at the same level:
+
+```
+- **Context switch**: the CPU moves from one process to another
+  - **Steps**:
+  - 1 save the old process's state in its PCB
+  - 2 load the new process's state from its PCB
+```
+
+This covers things like the boot process, dispatcher steps, the instruction-execution cycle, the life cycle of an I/O request, address translation, page-fault handling, copy-on-write and page replacement. It also covers cause-and-effect chains the material describes step by step, such as the thrashing spiral. Before building, scan for sub-points that chain several numbers or several actions together, and split them.
+
+**Other entry types:**
 - Spanish, Filipino or other non-English terms: write the term first, then the English meaning in parentheses if the material gives one.
 - **Timeline** entries put the date in bold first, so the build can sort them: `- **Aug 23, 1896**: event`. A subheading named exactly `Timeline` feeds the **Master Timeline** the build adds at the end: every timeline entry from every unit sorted by date and tagged with its unit (`(L3)`), exact duplicates removed. Entries whose date it can't read go last.
-- **Formulas** stay on one line in plain text or Unicode (`v = d / t`, `speedup ≤ 1 / S`). Define symbols in sub-points when the material does.
-- **Acronyms:** `- **TCP**: Transmission Control Protocol; reliable, connection-oriented`, expanding only as far as the material does.
+- **Formulas** stay on one line in plain text or Unicode (`v = d / t`, `speedup ≤ 1 / S`, `x₁ + x²`). Write sub- and superscripts as Unicode characters: the build enlarges them in their own runs and keeps the line height unchanged. Define each symbol the formula uses in its own sub-point.
+- **Acronyms:** each entry says what the thing is or does, as far as the material allows: `- **ELF**: the binary format for Linux`, not just the expansion. `- **TCP**: Transmission Control Protocol, a reliable, connection-oriented protocol`. Expand only as far as the material does.
 
 **Outside facts:** before building, reread the file for anything the material doesn't say: first names or middle initials it never gives, acronym expansions it never spells out, years you inferred, formula variants from other textbooks. Remove them.
 
@@ -86,6 +115,13 @@ The script checks its own output: a valid file, two columns, and that `--extract
 
 ## 6. Check
 
+- **Self-review (before rendering):** reread the whole content file once and fix:
+  - entries that only name something without explaining it,
+  - remaining semicolons (`grep -n ";" <temp>/<content>.txt` should print nothing),
+  - sequences or chains packed into one line,
+  - Don't Confuse sides that are single words.
+
+  Then rebuild and run the coverage check again.
 - **Coverage (only when there's an exam):**
   `python3 <skill>/keyword-sheet/build.py --coverage <temp>/<content>.txt <temp>/exam.json`
   It lists items whose correct answer (the stem, for True/False) has fewer than half its words on the sheet. Read each one. If the fact is truly missing, add it; if it's there in other words, leave it. Rebuild after adding.
@@ -107,7 +143,14 @@ New lectures, fixes or a different exam term: start from the sheet, not from scr
 python3 <skill>/keyword-sheet/build.py --extract <dir>/<sheet>.docx > <temp>/<content>.txt
 ```
 
-`--extract` reads the document's text, headings, bullet levels and bold, so wording changed in Word is kept. Formatting changed in Word is not, except the font: if the student switched the whole sheet to another font (check the `w:ascii` fonts in `word/document.xml`), pass it with `--font` so the rebuild keeps it. Mention any other formatting the rebuild resets. Edit the content file, rebuild over the same .docx, and run the checks again. Regenerate from the sources only when the user asks.
+`--extract` reads the document's text, headings, bullet levels and bold, so wording changed in Word is kept. Formatting changed in Word is not, except the font, which you carry over by hand. Mention any other formatting the rebuild resets.
+
+1. **See what the student changed.** Compare the extracted text with the previous content file, if one is still around. Keep their edits, and follow any pattern they show (for example, splitting steps) everywhere else on the sheet.
+2. **Keep their font.** Read the fonts from `word/document.xml` (the `w:ascii` values of `w:rFonts`). If the student switched fonts, pass that font with `--font` on every rebuild.
+3. **Back up their version.** Before overwriting the .docx, copy it to the temp folder, and tell them where the backup is.
+4. Edit the content file, rebuild over the same .docx, and run the checks again.
+
+Regenerate from the sources only when the user asks.
 
 ## Reply
 
